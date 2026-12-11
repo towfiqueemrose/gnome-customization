@@ -1,0 +1,14 @@
+# Editor / OS noise
+*.swp
+*~
+.DS_Store
+
+# Backups and test artifacts
+*.bak
+*.bak-*
+Screenshot*.png
+*.log
+
+# Python caches
+__pycache__/
+*.pyc

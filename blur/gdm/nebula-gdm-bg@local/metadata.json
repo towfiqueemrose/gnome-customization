@@ -1,0 +1,8 @@
+{
+  "uuid": "nebula-gdm-bg@local",
+  "name": "Nebula GDM Background",
+  "description": "Draws the blurred Nebula wallpaper behind the GDM login screen.",
+  "shell-version": ["51"],
+  "session-modes": ["gdm"],
+  "version": 1
+}

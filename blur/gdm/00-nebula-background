@@ -1,0 +1,10 @@
+[org/gnome/desktop/background]
+picture-options='zoom'
+picture-uri='file:///usr/share/backgrounds/nebula-glass/nebula-blur-1920x1080.png'
+picture-uri-dark='file:///usr/share/backgrounds/nebula-glass/nebula-blur-1920x1080.png'
+primary-color='#000000000000'
+secondary-color='#000000000000'
+color-shading-type='solid'
+
+[org/gnome/shell]
+enabled-extensions=['nebula-gdm-bg@local']
