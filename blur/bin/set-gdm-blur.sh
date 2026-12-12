@@ -145,6 +145,12 @@ EOF
 # CSS layer: this alone already paints the blurred wallpaper behind the login
 # dialog, even if the JS part is skipped for any reason. GNOME Shell loads
 # <session-mode>.css from extension directories, so this applies to GDM only.
+# Keep a font-colour block from font-color/apply-font-color.sh --gdm, so
+# re-running this script does not undo the purple login text.
+FONT_BLOCK=""
+if [ -f "$EXT_DIR/gdm.css" ]; then
+    FONT_BLOCK="$(perl -0777 -ne 'print "$1\n" if /(\/\* >>> font-color >>> \*\/.*?\/\* <<< font-color <<< \*\/)/s' "$EXT_DIR/gdm.css")"
+fi
 cat > "$EXT_DIR/gdm.css" <<EOF
 #lockDialogGroup {
   background-image: url("file://$DEST");
@@ -152,6 +158,10 @@ cat > "$EXT_DIR/gdm.css" <<EOF
   background-color: #000000;
 }
 EOF
+if [ -n "$FONT_BLOCK" ]; then
+    printf '\n%s\n' "$FONT_BLOCK" >> "$EXT_DIR/gdm.css"
+    echo "Preserved GDM font-colour block."
+fi
 
 chmod 644 "$EXT_DIR/metadata.json" "$EXT_DIR/extension.js" "$EXT_DIR/gdm.css"
 

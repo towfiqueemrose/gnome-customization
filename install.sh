@@ -30,10 +30,15 @@ backup_and_link() {
 
 backup_and_link "$REPO_DIR/blur/bin/fix-overview-blur.sh" "$BIN_DIR/fix-overview-blur.sh"
 backup_and_link "$REPO_DIR/blur/bin/set-gdm-blur.sh" "$BIN_DIR/set-gdm-blur.sh"
+backup_and_link "$REPO_DIR/font-color/bin/apply-font-color.sh" "$BIN_DIR/apply-font-color.sh"
 
 echo
 echo "Applying in-session blur (overview, lock-screen, panel, apps, Quick Settings)..."
 "$BIN_DIR/fix-overview-blur.sh"
+
+echo
+echo "Applying the lavender text colour (GTK, GNOME Shell, terminals)..."
+"$BIN_DIR/apply-font-color.sh" --no-gdm
 
 echo
 echo "Next steps:"
@@ -41,4 +46,6 @@ echo "  1. Wallpaper (only needed for the GDM login screen):"
 echo "       ~/.local/share/backgrounds/nebula-glass/nebula-1920x1080.png"
 echo "  2. GDM login-screen blur:"
 echo "       sudo $BIN_DIR/set-gdm-blur.sh"
-echo "  3. Log out and back in so the Wayland theme CSS reloads."
+echo "  3. GDM login-screen purple text (after step 2):"
+echo "       sudo $BIN_DIR/apply-font-color.sh --gdm"
+echo "  4. Log out and back in so the Wayland theme CSS reloads."

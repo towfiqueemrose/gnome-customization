@@ -4,7 +4,16 @@
 # install.sh. The GDM login-screen revert needs root, so it is only printed.
 set -euo pipefail
 
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN_DIR="${BIN_DIR:-$HOME/.local/bin}"
+
+# Font colour first: its shell-theme backup was taken after the blur patch,
+# so restoring it keeps the #overviewGroup change for the blur revert below.
+if [ -x "$BIN_DIR/apply-font-color.sh" ]; then
+    "$BIN_DIR/apply-font-color.sh" --revert || true
+else
+    echo "warning: $BIN_DIR/apply-font-color.sh not found; skipping text-colour revert" >&2
+fi
 
 if [ -x "$BIN_DIR/fix-overview-blur.sh" ]; then
     "$BIN_DIR/fix-overview-blur.sh" --revert || true
@@ -12,7 +21,7 @@ else
     echo "warning: $BIN_DIR/fix-overview-blur.sh not found; skipping in-session revert" >&2
 fi
 
-for name in fix-overview-blur.sh set-gdm-blur.sh; do
+for name in fix-overview-blur.sh set-gdm-blur.sh apply-font-color.sh; do
     dst="$BIN_DIR/$name"
     if [ -L "$dst" ]; then
         rm -f "$dst"
@@ -21,7 +30,9 @@ for name in fix-overview-blur.sh set-gdm-blur.sh; do
 done
 
 echo
+echo "GDM login-screen text revert (needs root):"
+echo "  sudo $REPO_DIR/font-color/bin/apply-font-color.sh --revert-gdm"
 echo "GDM login-screen blur revert (needs root):"
-echo "  sudo $BIN_DIR/set-gdm-blur.sh --revert"
+echo "  sudo $REPO_DIR/blur/bin/set-gdm-blur.sh --revert"
 echo
 echo "Backups created by install.sh were kept as *.bak-* next to the scripts."
