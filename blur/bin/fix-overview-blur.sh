@@ -14,8 +14,9 @@
 #     blur (Files, Settings, Ptyxis, kitty, with a softer app-only pipeline)
 #     and the shell pop-up blur (with a brighter, clearer glass pipeline for
 #     Quick Settings / calendar / notifications).
-#     The top panel gets a light blur (radius $PANEL_BLUR_RADIUS, much softer
-#     than the default 30). Dock blur stays off on purpose. To blur the dock
+#     The top panel gets a dark glass blur (radius $PANEL_BLUR_RADIUS, much
+#     softer than the default 30) so the lavender text stays readable. Dock
+#     blur stays off on purpose. To blur the dock
 #     too:
 #       gsettings set org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur true
 #   * App-window blur makes the window translucent and shows the blurred
@@ -57,14 +58,16 @@ POPUP_SATURATION=1.12
 POPUP_NOISE=0.03
 POPUP_STYLE=0
 
-# Top panel: a light glass strip. Radius 14 is roughly half of the default 30
-# so the wallpaper stays readable behind the panel. PANEL_STYLE=0 keeps the
-# panel itself transparent (no extra dark/light overlay over the blur).
+# Top panel: a dark glass strip. Radius 14 is roughly half of the default 30
+# so the wallpaper stays recognisable behind the panel. PANEL_STYLE=2 is
+# Blur My Shell's "dark panel" (a translucent near-black overlay on top of the
+# blur), which makes the lavender text readable over bright wallpapers.
+# Brightness < 1 darkens the blurred backdrop itself (1.0 = blur only).
 PANEL_PIPELINE_ID="pipeline_panel_soft"
 PANEL_PIPELINE_NAME="Soft (panel)"
 PANEL_BLUR_RADIUS=14
-PANEL_BRIGHTNESS=0.72
-PANEL_STYLE=0
+PANEL_BRIGHTNESS=0.45
+PANEL_STYLE=2
 
 # --- Locate the extension's GSettings schema --------------------------------
 SCHEMA_DIR=""
@@ -250,7 +253,7 @@ gs set org.gnome.shell.extensions.blur-my-shell.lockscreen pipeline 'pipeline_de
 gs set org.gnome.shell.extensions.blur-my-shell power-saver false
 gs set org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur false
 
-# --- Top panel: light glass ------------------------------------------------
+# --- Top panel: dark glass -------------------------------------------------
 # Dynamic (not static) blur so a maximized window under the panel is blurred
 # too; a static blurred wallpaper would look wrong over fullscreen apps.
 gs set org.gnome.shell.extensions.blur-my-shell.panel blur true

@@ -5,7 +5,7 @@ A personal, reversible blur + text-colour setup for **GNOME 51 on Wayland**:
 - blurred overview and lock screen
 - translucent app windows (Files, Settings, Ptyxis, kitty) with the **blurred wallpaper** behind them (not the windows stacked behind)
 - brighter "clear glass" Quick Settings, calendar, notifications and dialogs
-- a light, soft-focus **top panel** (radius 14 instead of the default 30)
+- a **dark glass top panel** (radius 14, near-black blurred bar so the lavender text stays readable)
 - blurred **GDM login screen** (blurred Nebula wallpaper)
 - dock blur intentionally kept **off**
 - a lavender-purple **default text colour** (`#8F73BB`) across GTK apps,
@@ -235,7 +235,7 @@ Visual checklist:
   (another window behind them does **not** show through)
 - `Super+S` → Quick Settings is bright frosted glass
 - log out → GDM shows the blurred Nebula wallpaper
-- top panel is **lightly** blurred (not the default heavy blur)
+- top panel is **darkly** blurred — a black-glass strip, not the default heavy blur
 - dock is **not** blurred
 - Files / Settings / Text Editor → labels and body text are lavender purple
 - panel clock, overview labels, Quick Settings, notifications → purple
@@ -267,7 +267,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.popup style-popup       # 0
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel blur              # true
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel pipeline          # 'pipeline_panel_soft'
-GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel style-panel       # 0
+GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel style-panel       # 2 (dark panel)
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur       # false
 ```
 
@@ -292,9 +292,9 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `popup.override-background` | `true` | drop the stock opaque panel background |
 | `popup.style-popup` | `0` | transparent style — let the glass show |
 | `popup.pipeline` | `pipeline_popup_glass` | radius 26, brightness 1.0, +0.07 lift, sat 1.12, subtle grain |
-| `panel.blur` | `true` | light blur on the top panel |
-| `panel.pipeline` | `pipeline_panel_soft` | radius 14, brightness 0.72 (softer than the default 30) |
-| `panel.style-panel` | `0` | transparent panel — the blur itself is the background |
+| `panel.blur` | `true` | dark glass blur on the top panel |
+| `panel.pipeline` | `pipeline_panel_soft` | radius 14, brightness 0.45 (soft and dark; the default radius is 30) |
+| `panel.style-panel` | `2` | dark panel — a translucent near-black overlay over the blur, keeping text readable |
 | `panel.static-blur` | `false` | blur what is behind (a maximized window blurs too) |
 | `dash-to-dock.blur` | `false` | dock stays flat |
 
@@ -345,8 +345,10 @@ POPUP_NOISE=0.03
 POPUP_STYLE=0             # 0 = clear glass, 3 = dark overlay
 
 PANEL_BLUR_RADIUS=14      # top panel: 30 = default, lower = less blur
-PANEL_BRIGHTNESS=0.72     # 1.0 = wallpaper as-is, lower = darker
-PANEL_STYLE=0             # 0 = transparent panel, 4 = automatic dark/light
+PANEL_BRIGHTNESS=0.45     # 1.0 = wallpaper as-is, lower = darker (black glass)
+PANEL_STYLE=2             # 0 = transparent, 2 = dark panel, 4 = automatic light/dark
+                          # the dark overlay is what makes the purple text readable
+                          # on bright wallpapers
 ```
 
 Quick live tweak of the pop-up pipeline (no script edit):
