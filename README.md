@@ -5,8 +5,9 @@ A personal, reversible blur setup for **GNOME 51 on Wayland**:
 - blurred overview and lock screen
 - translucent app windows (Files, Settings, Ptyxis, kitty) with the **blurred wallpaper** behind them (not the windows stacked behind)
 - brighter "clear glass" Quick Settings, calendar, notifications and dialogs
+- a light, soft-focus **top panel** (radius 14 instead of the default 30)
 - blurred **GDM login screen** (blurred Nebula wallpaper)
-- panel and dock blur intentionally kept **off**
+- dock blur intentionally kept **off**
 
 Everything is script-driven, idempotent, and has a matching revert. Settings
 are stored in dconf, so they survive logout/reboot.
@@ -163,7 +164,8 @@ Visual checklist:
   (another window behind them does **not** show through)
 - `Super+S` → Quick Settings is bright frosted glass
 - log out → GDM shows the blurred Nebula wallpaper
-- panel and dock are **not** blurred
+- top panel is **lightly** blurred (not the default heavy blur)
+- dock is **not** blurred
 
 Command-line check:
 
@@ -173,7 +175,9 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.applications static-blur  # true
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.popup pipeline          # 'pipeline_popup_glass'
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.popup style-popup       # 0
-GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel blur              # false
+GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel blur              # true
+GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel pipeline          # 'pipeline_panel_soft'
+GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel style-panel       # 0
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur       # false
 ```
 
@@ -198,7 +202,10 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `popup.override-background` | `true` | drop the stock opaque panel background |
 | `popup.style-popup` | `0` | transparent style — let the glass show |
 | `popup.pipeline` | `pipeline_popup_glass` | radius 26, brightness 1.0, +0.07 lift, sat 1.12, subtle grain |
-| `panel.blur` | `false` | top panel stays flat |
+| `panel.blur` | `true` | light blur on the top panel |
+| `panel.pipeline` | `pipeline_panel_soft` | radius 14, brightness 0.72 (softer than the default 30) |
+| `panel.style-panel` | `0` | transparent panel — the blur itself is the background |
+| `panel.static-blur` | `false` | blur what is behind (a maximized window blurs too) |
 | `dash-to-dock.blur` | `false` | dock stays flat |
 
 ### Files touched
@@ -219,6 +226,10 @@ GNOME/Wayland cannot blur the live windows behind another window. With
 behind the translated window — so only the blurred wallpaper shows through,
 never the app underneath.
 
+The top panel deliberately uses **dynamic** blur instead: it is a thin strip and
+should blur whatever is directly behind it, so a maximized window under the
+panel still looks right.
+
 ---
 
 ## Tuning
@@ -236,6 +247,10 @@ POPUP_BRIGHTNESS_SHIFT=0.07
 POPUP_SATURATION=1.12
 POPUP_NOISE=0.03
 POPUP_STYLE=0             # 0 = clear glass, 3 = dark overlay
+
+PANEL_BLUR_RADIUS=14      # top panel: 30 = default, lower = less blur
+PANEL_BRIGHTNESS=0.72     # 1.0 = wallpaper as-is, lower = darker
+PANEL_STYLE=0             # 0 = transparent panel, 4 = automatic dark/light
 ```
 
 Quick live tweak of the pop-up pipeline (no script edit):

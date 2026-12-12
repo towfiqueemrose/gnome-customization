@@ -32,7 +32,7 @@ backup_and_link "$REPO_DIR/blur/bin/fix-overview-blur.sh" "$BIN_DIR/fix-overview
 backup_and_link "$REPO_DIR/blur/bin/set-gdm-blur.sh" "$BIN_DIR/set-gdm-blur.sh"
 
 echo
-echo "Applying in-session blur (overview, lock-screen, apps, Quick Settings)..."
+echo "Applying in-session blur (overview, lock-screen, panel, apps, Quick Settings)..."
 "$BIN_DIR/fix-overview-blur.sh"
 
 echo

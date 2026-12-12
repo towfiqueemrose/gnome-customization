@@ -14,8 +14,9 @@
 #     blur (Files, Settings, Ptyxis, kitty, with a softer app-only pipeline)
 #     and the shell pop-up blur (with a brighter, clearer glass pipeline for
 #     Quick Settings / calendar / notifications).
-#     Panel/dock blur stay off on purpose. To blur them too:
-#       gsettings set org.gnome.shell.extensions.blur-my-shell.panel blur true
+#     The top panel gets a light blur (radius $PANEL_BLUR_RADIUS, much softer
+#     than the default 30). Dock blur stays off on purpose. To blur the dock
+#     too:
 #       gsettings set org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur true
 #   * App-window blur makes the window translucent and shows the blurred
 #     wallpaper behind it. It is not a live backdrop blur of the windows
@@ -55,6 +56,15 @@ POPUP_BRIGHTNESS_SHIFT=0.07   # lifts dark backdrops so the glass reads brighter
 POPUP_SATURATION=1.12
 POPUP_NOISE=0.03
 POPUP_STYLE=0
+
+# Top panel: a light glass strip. Radius 14 is roughly half of the default 30
+# so the wallpaper stays readable behind the panel. PANEL_STYLE=0 keeps the
+# panel itself transparent (no extra dark/light overlay over the blur).
+PANEL_PIPELINE_ID="pipeline_panel_soft"
+PANEL_PIPELINE_NAME="Soft (panel)"
+PANEL_BLUR_RADIUS=14
+PANEL_BRIGHTNESS=0.72
+PANEL_STYLE=0
 
 # --- Locate the extension's GSettings schema --------------------------------
 SCHEMA_DIR=""
@@ -157,6 +167,12 @@ popup_pipeline() { # apply | remove
         "[{\"type\":\"dual_kawase_blur\",\"id\":\"effect_popup_glass_blur\",\"params\":{\"unscaled_radius\":$POPUP_BLUR_RADIUS,\"brightness\":$POPUP_BRIGHTNESS}},{\"type\":\"luminosity\",\"id\":\"effect_popup_glass_luminosity\",\"params\":{\"saturation_multiplicator\":$POPUP_SATURATION,\"brightness_shift\":$POPUP_BRIGHTNESS_SHIFT}},{\"type\":\"noise\",\"id\":\"effect_popup_glass_noise\",\"params\":{\"noise\":$POPUP_NOISE,\"lightness\":0.5}}]"
 }
 
+panel_pipeline() { # apply | remove
+    bms_pipeline "${1:?}" panel \
+        "$PANEL_PIPELINE_ID" "$PANEL_PIPELINE_NAME" \
+        "[{\"type\":\"dual_kawase_blur\",\"id\":\"effect_panel_soft_blur\",\"params\":{\"unscaled_radius\":$PANEL_BLUR_RADIUS,\"brightness\":$PANEL_BRIGHTNESS}}]"
+}
+
 backup_css() {
     cp -a "$CSS" "$CSS.bak-$(date +%Y%m%d-%H%M%S)"
 }
@@ -198,8 +214,13 @@ if [ "${1:-}" = "--revert" ]; then
     apps_pipeline remove 2>/dev/null || true
     popup_pipeline remove 2>/dev/null || true
     gs set org.gnome.shell.extensions.blur-my-shell.popup style-popup 3 2>/dev/null || true
+    gs set org.gnome.shell.extensions.blur-my-shell.panel blur false 2>/dev/null || true
+    gs set org.gnome.shell.extensions.blur-my-shell.panel style-panel 4 2>/dev/null || true
+    gs set org.gnome.shell.extensions.blur-my-shell.panel static-blur true 2>/dev/null || true
+    panel_pipeline remove 2>/dev/null || true
     echo "  #overviewGroup -> $ORIGINAL_BG"
     echo "  applications.blur -> false (app windows opaque again)"
+    echo "  panel.blur -> false (plain top bar again)"
     echo "  Blur My Shell disabled (stock GNOME lock-screen blur returns)"
     echo "Log out and back in to see the original look."
     exit 0
@@ -227,8 +248,18 @@ gs set org.gnome.shell.extensions.blur-my-shell.overview style-components 3
 gs set org.gnome.shell.extensions.blur-my-shell.lockscreen blur true
 gs set org.gnome.shell.extensions.blur-my-shell.lockscreen pipeline 'pipeline_default'
 gs set org.gnome.shell.extensions.blur-my-shell power-saver false
-gs set org.gnome.shell.extensions.blur-my-shell.panel blur false
 gs set org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur false
+
+# --- Top panel: light glass ------------------------------------------------
+# Dynamic (not static) blur so a maximized window under the panel is blurred
+# too; a static blurred wallpaper would look wrong over fullscreen apps.
+gs set org.gnome.shell.extensions.blur-my-shell.panel blur true
+gs set org.gnome.shell.extensions.blur-my-shell.panel static-blur false
+gs set org.gnome.shell.extensions.blur-my-shell.panel pipeline-auto-mode false
+gs set org.gnome.shell.extensions.blur-my-shell.panel unblur-in-overview true
+gs set org.gnome.shell.extensions.blur-my-shell.panel style-panel "$PANEL_STYLE"
+gs set org.gnome.shell.extensions.blur-my-shell.panel override-background true
+panel_pipeline apply
 
 # --- Application windows: Files, Settings, terminals ------------------------
 echo "Applying application + pop-up blur settings..."
@@ -273,6 +304,8 @@ echo "  lockscreen.blur           = $(gs get org.gnome.shell.extensions.blur-my-
 echo "  lockscreen.pipeline       = $(gs get org.gnome.shell.extensions.blur-my-shell.lockscreen pipeline 2>/dev/null || echo '?')"
 echo "  power-saver               = $(gs get org.gnome.shell.extensions.blur-my-shell power-saver 2>/dev/null || echo '?')"
 echo "  panel.blur                = $(gs get org.gnome.shell.extensions.blur-my-shell.panel blur 2>/dev/null || echo '?')"
+echo "  panel.pipeline            = $(gs get org.gnome.shell.extensions.blur-my-shell.panel pipeline 2>/dev/null || echo '?')"
+echo "  panel.style-panel         = $(gs get org.gnome.shell.extensions.blur-my-shell.panel style-panel 2>/dev/null || echo '?')"
 echo "  dash-to-dock.blur         = $(gs get org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur 2>/dev/null || echo '?')"
 echo "  applications.blur         = $(gs get org.gnome.shell.extensions.blur-my-shell.applications blur 2>/dev/null || echo '?')"
 echo "  applications.whitelist    = $(gs get org.gnome.shell.extensions.blur-my-shell.applications whitelist 2>/dev/null || echo '?')"
