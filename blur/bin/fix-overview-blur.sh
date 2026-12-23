@@ -47,8 +47,9 @@ APPS_BLUR_RADIUS=18
 
 # Shell pop-ups (Quick Settings, calendar, notifications, menus...) get a
 # brighter, clearer glass: softer blur, lifted brightness, a little saturation
-# and a hint of grain to avoid banding. POPUP_STYLE=0 means the flat dark
-# overlay is dropped and the blur itself is the background.
+# and a hint of grain to avoid banding. POPUP_STYLE=0 selects the light
+# translucent controls (dark text/icons) in Blur My Shell 80+, so inactive
+# tiles stay readable on bright/white wallpapers instead of white-on-white.
 POPUP_PIPELINE_ID="pipeline_popup_glass"
 POPUP_PIPELINE_NAME="Brighter Glass (popups)"
 POPUP_BLUR_RADIUS=26
@@ -289,7 +290,8 @@ gs set org.gnome.shell.extensions.blur-my-shell.popup blur-notifications true
 gs set org.gnome.shell.extensions.blur-my-shell.popup blur-dialogs true
 gs set org.gnome.shell.extensions.blur-my-shell.popup override-background true
 gs set org.gnome.shell.extensions.blur-my-shell.popup preserve-shell-theme false
-# Brighter clear glass: drop the flat dark overlay and let the blur show.
+# Brighter clear glass: light translucent controls (dark text/icons) so
+# inactive Quick Settings tiles never turn white-on-white on bright wallpapers.
 gs set org.gnome.shell.extensions.blur-my-shell.popup style-popup "$POPUP_STYLE"
 
 # Dedicated pop-up pipeline (radius $POPUP_BLUR_RADIUS, lifted brightness,

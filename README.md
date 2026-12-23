@@ -290,7 +290,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `applications.pipeline` | `pipeline_apps_soft` | radius 18, brightness 0.6 |
 | `popup.blur` | `true` | Quick Settings/calendar/notifications/dialogs |
 | `popup.override-background` | `true` | drop the stock opaque panel background |
-| `popup.style-popup` | `0` | transparent style — let the glass show |
+| `popup.style-popup` | `0` | light translucent controls (dark text/icons) — prevents white-on-white text on bright/white glass |
 | `popup.pipeline` | `pipeline_popup_glass` | radius 26, brightness 1.0, +0.07 lift, sat 1.12, subtle grain |
 | `panel.blur` | `true` | dark glass blur on the top panel |
 | `panel.pipeline` | `pipeline_panel_soft` | radius 14, brightness 0.45 (soft and dark; the default radius is 30) |
@@ -342,7 +342,7 @@ POPUP_BRIGHTNESS=1.0      # 1.0 leaves the wallpaper as-is
 POPUP_BRIGHTNESS_SHIFT=0.07
 POPUP_SATURATION=1.12
 POPUP_NOISE=0.03
-POPUP_STYLE=0             # 0 = clear glass, 3 = dark overlay
+POPUP_STYLE=0             # 0 = light controls (readable on bright glass), 2 = dark controls
 
 PANEL_BLUR_RADIUS=14      # top panel: 30 = default, lower = less blur
 PANEL_BRIGHTNESS=0.45     # 1.0 = wallpaper as-is, lower = darker (black glass)
