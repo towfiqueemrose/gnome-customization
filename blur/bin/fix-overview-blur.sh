@@ -29,11 +29,24 @@
 #
 set -euo pipefail
 
+# Resolve symlinks so the script finds blur/extensions/ when run from
+# ~/.local/bin (install.sh symlinks it there).
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/../.." && pwd)"
+
 # Override for another theme/location: THEME_DIR=... ./fix-overview-blur.sh
 THEME_DIR="${THEME_DIR:-$HOME/.themes/Nebula-Glass/gnome-shell}"
 CSS="$THEME_DIR/gnome-shell.css"
 UUID="blur-my-shell@aunetx"
 ORIGINAL_BG="#222226"
+
+# Local shell extension that softens GNOME Shell 51's radial modal-dialog
+# dimming (Power Off / Log Out) so the wallpaper behind the dialog is not
+# almost black. It is installed into the user extensions directory and
+# enabled; a new extension is picked up on the next login.
+DIALOG_EXT_UUID="nebula-soft-dialogs@local"
+DIALOG_EXT_SRC="${DIALOG_EXT_SRC:-$REPO_DIR/blur/extensions/$DIALOG_EXT_UUID}"
+DIALOG_EXT_DST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$DIALOG_EXT_UUID"
 
 # App windows that get the translucent + blurred-wallpaper look.
 APPS_WHITELIST="['org.gnome.Nautilus', 'org.gnome.Settings', 'gnome-control-center', 'org.gnome.Ptyxis', 'kitty']"
@@ -177,6 +190,61 @@ panel_pipeline() { # apply | remove
         "[{\"type\":\"dual_kawase_blur\",\"id\":\"effect_panel_soft_blur\",\"params\":{\"unscaled_radius\":$PANEL_BLUR_RADIUS,\"brightness\":$PANEL_BRIGHTNESS}}]"
 }
 
+# Add/remove a UUID from org.gnome.shell enabled-extensions without needing
+# gnome-extensions to already know about a freshly installed extension.
+set_enabled_extension() { # add | remove <uuid>
+    python3 - "$1" "$2" <<'PY'
+import ast
+import subprocess
+import sys
+
+action, uuid = sys.argv[1:3]
+out = subprocess.check_output(
+    ['gsettings', 'get', 'org.gnome.shell', 'enabled-extensions'],
+    text=True,
+).strip()
+if out.startswith('@as '):
+    out = out[4:]
+items = list(ast.literal_eval(out))
+if action == 'add':
+    if uuid in items:
+        raise SystemExit(0)
+    items.append(uuid)
+elif action == 'remove':
+    if uuid not in items:
+        raise SystemExit(0)
+    items = [item for item in items if item != uuid]
+else:
+    raise SystemExit(f'unknown action: {action}')
+value = '[' + ', '.join(repr(item) for item in items) + ']'
+subprocess.check_call(
+    ['gsettings', 'set', 'org.gnome.shell', 'enabled-extensions', value]
+)
+PY
+}
+
+install_dialog_extension() {
+    if [ ! -f "$DIALOG_EXT_SRC/extension.js" ] || [ ! -f "$DIALOG_EXT_SRC/metadata.json" ]; then
+        echo "WARNING: soft-dialog-dim extension not found at $DIALOG_EXT_SRC; skipping." >&2
+        return 0
+    fi
+    mkdir -p "$DIALOG_EXT_DST"
+    install -m 0644 "$DIALOG_EXT_SRC/extension.js" "$DIALOG_EXT_DST/extension.js"
+    install -m 0644 "$DIALOG_EXT_SRC/metadata.json" "$DIALOG_EXT_DST/metadata.json"
+    set_enabled_extension add "$DIALOG_EXT_UUID"
+    gnome-extensions enable "$DIALOG_EXT_UUID" 2>/dev/null || true
+    echo "Installed soft dialog dimming extension: $DIALOG_EXT_UUID"
+}
+
+remove_dialog_extension() {
+    gnome-extensions disable "$DIALOG_EXT_UUID" 2>/dev/null || true
+    set_enabled_extension remove "$DIALOG_EXT_UUID" 2>/dev/null || true
+    if [ -d "$DIALOG_EXT_DST" ]; then
+        rm -rf "$DIALOG_EXT_DST"
+        echo "Removed soft dialog dimming extension: $DIALOG_EXT_UUID"
+    fi
+}
+
 backup_css() {
     cp -a "$CSS" "$CSS.bak-$(date +%Y%m%d-%H%M%S)"
 }
@@ -222,6 +290,7 @@ if [ "${1:-}" = "--revert" ]; then
     gs set org.gnome.shell.extensions.blur-my-shell.panel style-panel 4 2>/dev/null || true
     gs set org.gnome.shell.extensions.blur-my-shell.panel static-blur true 2>/dev/null || true
     panel_pipeline remove 2>/dev/null || true
+    remove_dialog_extension
     echo "  #overviewGroup -> $ORIGINAL_BG"
     echo "  applications.blur -> false (app windows opaque again)"
     echo "  panel.blur -> false (plain top bar again)"
@@ -300,6 +369,10 @@ popup_pipeline apply
 
 gnome-extensions enable "$UUID" 2>/dev/null || true
 
+# Soften GNOME Shell 51's radial modal-dialog vignette (Power Off / Log Out)
+# so the background stays visible instead of turning almost black.
+install_dialog_extension
+
 echo
 echo "Current state:"
 gnome-extensions info "$UUID" 2>/dev/null | grep -E "Enabled|State" || true
@@ -322,6 +395,8 @@ echo "  popup.blur                = $(gs get org.gnome.shell.extensions.blur-my-
 echo "  popup.blur-quick-settings = $(gs get org.gnome.shell.extensions.blur-my-shell.popup blur-quick-settings 2>/dev/null || echo '?')"
 echo "  popup.pipeline            = $(gs get org.gnome.shell.extensions.blur-my-shell.popup pipeline 2>/dev/null || echo '?')"
 echo "  popup.style-popup         = $(gs get org.gnome.shell.extensions.blur-my-shell.popup style-popup 2>/dev/null || echo '?')"
+echo "  soft-dialog-dim extension = $DIALOG_EXT_UUID (enabled; loads at next login if new)"
 echo
 echo "Done. On Wayland, log out and back in for the theme change to take effect."
+echo "The soft-dialog-dim extension also needs one login to start if it was just installed."
 echo "Lock-screen blur needs no logout: lock once with Super+L and it is there."

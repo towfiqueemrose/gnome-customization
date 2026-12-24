@@ -1,0 +1,8 @@
+{
+  "uuid": "nebula-soft-dialogs@local",
+  "name": "Nebula Soft Dialog Dimming",
+  "description": "Softens GNOME Shell 51's radial modal-dialog vignette so the wallpaper behind the Power Off / Log Out dialog stays visible and is not overly dark.",
+  "shell-version": ["51"],
+  "session-modes": ["user"],
+  "version": 1
+}
