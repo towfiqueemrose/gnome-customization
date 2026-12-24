@@ -316,8 +316,8 @@ GNOME Shell 51 draws a shader vignette over modal dialogs (Power Off, Log Out,
 etc.) with hard-coded `brightness 0.5` and `sharpness 0.7`. That keeps only
 ~50% of the wallpaper in the centre and ~15% in the corners, which looks almost
 black behind the dialog. `blur/extensions/nebula-soft-dialogs@local/extension.js`
-patches `Lightbox.prototype.lightOn` to use `brightness 0.78` / `sharpness 0.35`
-so the background stays clearly visible while still dimmed behind the dialog.
+patches `Lightbox.prototype.lightOn` to use `brightness 0.88` / `sharpness 0.25`
+so the background stays clearly visible while still gently dimmed behind the dialog.
 Tune the two constants at the top of `extension.js` and log out/in to reload.
 
 ### Files touched

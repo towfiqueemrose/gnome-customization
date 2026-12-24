@@ -11,10 +11,10 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 // The radial shader's remaining brightness is:
 //   pixel_brightness * brightness   where
 //   pixel_brightness = 1 - sharpness * t (t = 0 centre, 1 corner)
-// So brightness 0.78 / sharpness 0.35 keeps ~78% in the centre and ~51% in
+// So brightness 0.88 / sharpness 0.25 keeps ~88% in the centre and ~66% in
 // the corners (versus 50% / 15% stock).
-const BRIGHTNESS = 0.78;
-const SHARPNESS = 0.35;
+const BRIGHTNESS = 0.88;
+const SHARPNESS = 0.25;
 
 export default class NebulaSoftDialogsExtension extends Extension {
     enable() {
