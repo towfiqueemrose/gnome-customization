@@ -5,7 +5,6 @@ A personal, reversible blur + text-colour setup for **GNOME 51 on Wayland**:
 - blurred overview and lock screen
 - translucent app windows (Files, Settings, Ptyxis, kitty) with the **blurred wallpaper** behind them (not the windows stacked behind)
 - brighter "clear glass" Quick Settings, calendar, notifications and dialogs
-- a **softened modal-dialog dim** so the wallpaper behind Power Off / Log Out stays visible instead of turning almost black
 - a **dark glass top panel** (radius 14, near-black blurred bar so the lavender text stays readable)
 - blurred **GDM login screen** (blurred Nebula wallpaper)
 - dock blur intentionally kept **off**
@@ -30,9 +29,6 @@ gnome-customization/
 │   │   └── set-gdm-blur.sh        # GDM login-screen blur (apply + --revert, needs sudo)
 │   ├── settings/
 │   │   └── blur-my-shell.dconf    # snapshot of the Blur My Shell settings (reference/backup)
-│   ├── extensions/
-│   │   └── nebula-soft-dialogs@local/{extension.js,metadata.json}
-│   │                              # lightens GNOME 51's radial modal-dialog dimming
 │   └── gdm/                       # reference copies of what set-gdm-blur.sh generates
 │       ├── 00-nebula-background
 │       └── nebula-gdm-bg@local/{extension.js,gdm.css,metadata.json}
@@ -237,8 +233,7 @@ Visual checklist:
 - `Super+L` → lock screen is blurred
 - Files / Settings / Ptyxis → translucent window, blurred **wallpaper** behind it
   (another window behind them does **not** show through)
-- `Super+S` → Quick Settings is bright frosted glass with readable inactive tiles
-- Power Off / Log Out dialog → background is gently dimmed, not almost black
+- `Super+S` → Quick Settings is bright frosted glass
 - log out → GDM shows the blurred Nebula wallpaper
 - top panel is **darkly** blurred — a black-glass strip, not the default heavy blur
 - dock is **not** blurred
@@ -274,14 +269,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel pipeline          # 'pipeline_panel_soft'
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.panel style-panel       # 2 (dark panel)
 GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell.dash-to-dock blur       # false
-# soft-dialog-dim extension is enabled (loads on the next login if newly installed)
-gnome-extensions info nebula-soft-dialogs@local | grep -E 'Enabled|State'
 ```
-
-> The `nebula-soft-dialogs@local` extension is installed into
-> `~/.local/share/gnome-shell/extensions/` and added to
-> `org.gnome.shell enabled-extensions`. GNOME Shell only scans for new
-> extensions at login, so log out and back in once after the first install.
 
 ---
 
@@ -310,21 +298,10 @@ gnome-extensions info nebula-soft-dialogs@local | grep -E 'Enabled|State'
 | `panel.static-blur` | `false` | blur what is behind (a maximized window blurs too) |
 | `dash-to-dock.blur` | `false` | dock stays flat |
 
-### Modal-dialog dimming (shell extension)
-
-GNOME Shell 51 draws a shader vignette over modal dialogs (Power Off, Log Out,
-etc.) with hard-coded `brightness 0.5` and `sharpness 0.7`. That keeps only
-~50% of the wallpaper in the centre and ~15% in the corners, which looks almost
-black behind the dialog. `blur/extensions/nebula-soft-dialogs@local/extension.js`
-patches `Lightbox.prototype.lightOn` to use `brightness 0.78` / `sharpness 0.35`
-so the background stays clearly visible while still dimmed behind the dialog.
-Tune the two constants at the top of `extension.js` and log out/in to reload.
-
 ### Files touched
 
 | Path | What |
 |---|---|
-| `~/.local/share/gnome-shell/extensions/nebula-soft-dialogs@local/` | installed from `blur/extensions/`; enabled in `org.gnome.shell enabled-extensions` |
 | `~/.local/bin/fix-overview-blur.sh` | symlink to this repo |
 | `~/.local/bin/set-gdm-blur.sh` | symlink to this repo |
 | `~/.local/bin/apply-font-color.sh` | symlink to this repo |
@@ -425,12 +402,6 @@ dconf load /org/gnome/shell/extensions/blur-my-shell/ < blur/settings/blur-my-sh
   `GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas"`.
 - **Changed extension code but nothing happened** — GNOME Shell caches extension
   JS; log out/in. Plain `gsettings` changes apply live.
-- **Power Off / Log Out background is still very dark** — first confirm
-  `gnome-extensions info nebula-soft-dialogs@local` says Enabled; a newly
-  installed extension only starts after logging out and back in. Tune
-  `BRIGHTNESS` / `SHARPNESS` in `blur/extensions/nebula-soft-dialogs@local/extension.js`
-  (higher `BRIGHTNESS`, lower `SHARPNESS` = lighter background), then re-run
-  `fix-overview-blur.sh` and log out/in.
 - **Theme update removed the overview blur** — the update overwrote
   `gnome-shell.css`; run `fix-overview-blur.sh` again.
 - **Theme update removed the purple text** — the same overwrite; run
