@@ -290,7 +290,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `applications.pipeline` | `pipeline_apps_soft` | radius 18, brightness 0.6 |
 | `popup.blur` | `true` | Quick Settings/calendar/notifications/dialogs |
 | `popup.override-background` | `true` | drop the stock opaque panel background |
-| `popup.style-popup` | `0` | light translucent controls (dark text/icons) — prevents white-on-white text on bright/white glass |
+| `popup.style-popup` | `0` | light translucent controls, with a marker block in BMS's `stylesheet.css` that keeps inactive tile labels/icons white on dark translucent pills (readable on bright and dark glass) |
 | `popup.pipeline` | `pipeline_popup_glass` | radius 26, brightness 1.0, +0.07 lift, sat 1.12, subtle grain |
 | `panel.blur` | `true` | dark glass blur on the top panel |
 | `panel.pipeline` | `pipeline_panel_soft` | radius 14, brightness 0.45 (soft and dark; the default radius is 30) |
@@ -305,6 +305,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `~/.local/bin/fix-overview-blur.sh` | symlink to this repo |
 | `~/.local/bin/set-gdm-blur.sh` | symlink to this repo |
 | `~/.local/bin/apply-font-color.sh` | symlink to this repo |
+| `~/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/stylesheet.css` | marker block `/* >>> nebula-quick-settings-white >>> */` making Quick Settings tile labels/icons white on dark pills (backup `*.bak-*`) |
 | `~/.themes/<theme>/gnome-shell/gnome-shell.css` | `#overviewGroup` background → `transparent` and foreground `color:` → purple (backups kept as `*.bak-*`, `*.bak-fontcolor`) |
 | `~/.config/gtk-3.0/gtk.css` | `@define-color *_fg_color` purple overrides (backup `.bak-fontcolor`) |
 | `~/.config/gtk-4.0/gtk.css` | named colours + `:root { --*-fg-color }` purple overrides (backup `.bak-fontcolor`) |
