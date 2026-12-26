@@ -232,7 +232,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button,
 .bms-popup-background-light .quick-settings-system-item .power-item {
     color: #ffffff !important;
-    background-color: rgba(18, 16, 28, 0.52) !important;
+    background-color: rgba(60, 54, 78, 0.56) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:focus,
@@ -246,7 +246,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .power-item:hover,
 .bms-popup-background-light .quick-settings-system-item .power-item:focus {
-    background-color: rgba(18, 16, 28, 0.64) !important;
+    background-color: rgba(68, 61, 88, 0.66) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active,
@@ -254,7 +254,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .button:active,
 .bms-popup-background-light .quick-settings-system-item .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .power-item:active {
-    background-color: rgba(18, 16, 28, 0.75) !important;
+    background-color: rgba(76, 68, 98, 0.76) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {
