@@ -3,7 +3,7 @@ Name=Nebula Purple
 Primary=false
 
 [Light]
-Foreground=#8F73BB
+Foreground=#aa79f7
 Background=#F3E2E0
 Color0=#F3E2E0
 Color1=#B42E37
@@ -21,10 +21,10 @@ Color12=#A6816A
 Color13=#B1455D
 Color14=#8A8228
 Color15=#2F1311
-Cursor=#8F73BB
+Cursor=#aa79f7
 
 [Dark]
-Foreground=#8F73BB
+Foreground=#aa79f7
 Background=#1A110E
 Color0=#1A110E
 Color1=#C01C28
@@ -42,4 +42,4 @@ Color12=#2A7BDE
 Color13=#C061CB
 Color14=#33C7DE
 Color15=#FFFFFF
-Cursor=#8F73BB
+Cursor=#aa79f7

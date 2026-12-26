@@ -9,6 +9,7 @@
 #   apply-font-color.sh --revert-gdm # remove the GDM text colour (sudo)
 #
 # Colour can be overridden:  TEXT_COLOR='#8F73BB' apply-font-color.sh
+# Default: #aa79f7 (purple; replaces white/black foreground colours).
 #
 # What it changes:
 #   * Matugen GTK templates -> future wallpaper/theme generations keep purple
@@ -21,7 +22,9 @@
 # text) are deliberately left alone.
 set -euo pipefail
 
-TEXT_COLOR="${TEXT_COLOR:-#8F73BB}"
+TEXT_COLOR="${TEXT_COLOR:-#aa79f7}"
+# Darker accent surface so #aa79f7 text stays legible on accent buttons.
+ACCENT_BG_COLOR="${ACCENT_BG_COLOR:-#4A2068}"
 MATUGEN_DIR="${MATUGEN_DIR:-$HOME/.config/matugen}"
 SHELL_CSS="${THEME_DIR:-$HOME/.themes/Nebula-Glass/gnome-shell}/gnome-shell.css"
 KITTY_CONF="${KITTY_CONF:-$HOME/.config/kitty/kitty.conf}"
@@ -65,9 +68,10 @@ patch_matugen_templates() {
             continue
         fi
         backup_once "$file"
-        TEXT_COLOR="$TEXT_COLOR" perl -0pi -e '
-            s/(\@define-color\s+(?:window|headerbar|card|secondary_sidebar|sidebar_row_active|sidebar|view|overview|popover|dialog|thumbnail)_fg_color\s+)[^;]+;/$1$ENV{TEXT_COLOR};/g;
-            s/(\@define-color\s+on_surface_variant\s+)[^;]+;/$1$ENV{TEXT_COLOR};/g;
+        TEXT_COLOR="$TEXT_COLOR" ACCENT_BG_COLOR="$ACCENT_BG_COLOR" perl -0pi -e '
+            s/(\@define-color\s+(?:window|headerbar|card|secondary_sidebar|sidebar_row_active|sidebar|view|overview|popover|dialog|thumbnail|accent)_fg_color\s+)[^;]+;/$1$ENV{TEXT_COLOR};/g;
+            s/(\@define-color\s+(?:on_surface_variant|inverse_on_surface|inverse_primary)\s+)[^;]+;/$1$ENV{TEXT_COLOR};/g;
+            s/(\@define-color\s+(?:accent_color|accent_bg_color)\s+)[^;]+;/$1$ENV{ACCENT_BG_COLOR};/g;
         ' "$file"
     done
 
@@ -91,6 +95,12 @@ $MARK_BEGIN
     --thumbnail-fg-color: $TEXT_COLOR;
     --overview-fg-color: $TEXT_COLOR;
     --sidebar-row-active-fg-color: $TEXT_COLOR;
+    --accent-fg-color: $TEXT_COLOR;
+    --on-surface-variant: $TEXT_COLOR;
+    --inverse-on-surface: $TEXT_COLOR;
+    --inverse-primary: $TEXT_COLOR;
+    --accent-color: $ACCENT_BG_COLOR;
+    --accent-bg-color: $ACCENT_BG_COLOR;
 }
 $MARK_END
 EOF
@@ -120,16 +130,27 @@ apply_gtk_current() {
         {
             printf '\n%s\n' "$MARK_BEGIN"
             for name in window view headerbar sidebar secondary_sidebar \
-                        sidebar_row_active card dialog popover thumbnail overview; do
+                        sidebar_row_active card dialog popover thumbnail \
+                        overview accent; do
                 printf '@define-color %s_fg_color %s;\n' "$name" "$TEXT_COLOR"
             done
+            for name in on_surface_variant inverse_on_surface inverse_primary; do
+                printf '@define-color %s %s;\n' "$name" "$TEXT_COLOR"
+            done
+            printf '@define-color accent_color %s;\n' "$ACCENT_BG_COLOR"
+            printf '@define-color accent_bg_color %s;\n' "$ACCENT_BG_COLOR"
             if [ "$css" = "$gtk4" ]; then
                 # GTK4/libadwaita 1.10 reads text colours through variables.
                 printf ':root {\n'
                 for name in window view headerbar sidebar secondary-sidebar \
-                            card dialog popover thumbnail overview; do
+                            card dialog popover thumbnail overview accent; do
                     printf '    --%s-fg-color: %s;\n' "$name" "$TEXT_COLOR"
                 done
+                printf '    --on-surface-variant: %s;\n' "$TEXT_COLOR"
+                printf '    --inverse-on-surface: %s;\n' "$TEXT_COLOR"
+                printf '    --inverse-primary: %s;\n' "$TEXT_COLOR"
+                printf '    --accent-color: %s;\n' "$ACCENT_BG_COLOR"
+                printf '    --accent-bg-color: %s;\n' "$ACCENT_BG_COLOR"
                 printf '}\n'
             fi
             printf '%s\n' "$MARK_END"

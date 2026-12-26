@@ -45,9 +45,12 @@ APPS_PIPELINE_ID="pipeline_apps_soft"
 APPS_PIPELINE_NAME="Soft (apps)"
 APPS_BLUR_RADIUS=18
 
-# Marker block appended to Blur My Shell's stylesheet to make inactive Quick
-# Settings tile labels/icons white on dark translucent pills (BMS's
-# style-popup=0 otherwise forces dark text, which is unreadable on dark glass).
+# Marker block appended to Blur My Shell's stylesheet to make Quick Settings
+# tile labels/icons purple (#aa79f7) on dark translucent pills, overriding
+# BMS's style-popup=0 dark text. Active tiles get a darker purple fill so the
+# same purple text stays legible on them.
+QS_TEXT_COLOR="${QS_TEXT_COLOR:-#aa79f7}"
+QS_ACTIVE_BG="${QS_ACTIVE_BG:-#4A2068}"
 QS_CSS_BEGIN="/* >>> nebula-quick-settings-white >>> */"
 QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
 
@@ -55,8 +58,7 @@ QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
 # brighter, clearer glass: softer blur, lifted brightness, a little saturation
 # and a hint of grain to avoid banding. POPUP_STYLE=0 selects the light
 # translucent controls in Blur My Shell 80+; the marker block above then keeps
-# inactive tile labels/icons white on dark pills, readable on both bright/white
-# and dark glass.
+# tile labels/icons purple on dark translucent pills.
 POPUP_PIPELINE_ID="pipeline_popup_glass"
 POPUP_PIPELINE_NAME="Brighter Glass (popups)"
 POPUP_BLUR_RADIUS=26
@@ -202,7 +204,7 @@ reload_shell_theme() {
     fi
 }
 
-# Add/remove our white Quick Settings rules at the end of Blur My Shell's
+# Add/remove our purple Quick Settings rules at the end of Blur My Shell's
 # stylesheet (idempotent, marker-delimited, with a timestamped backup).
 qs_text_css() { # apply | remove
     local action="${1:-apply}" css="$EXT_DIR/stylesheet.css" tmp
@@ -217,22 +219,22 @@ qs_text_css() { # apply | remove
         !skip { print }
     ' "$css" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "$tmp"
     if [ "$action" = "apply" ]; then
-        cat >> "$tmp" <<'CSS'
+        cat >> "$tmp" <<CSS
 
 /* >>> nebula-quick-settings-white >>> */
 /* Blur My Shell style-popup=0 ("light translucent controls") sets dark text
    on Quick Settings tiles, which is illegible over the dark glass popup.
-   Keep inactive tile labels and icons white on dark translucent pills so they
-   stay readable on bright/white and dark glass; enabled tiles keep the accent
-   fill with white text. */
+   Keep tile labels and icons ${QS_TEXT_COLOR} on translucent purple pills;
+   enabled tiles get a darker ${QS_ACTIVE_BG} fill for the same purple text. */
 .bms-popup-background-light .quick-settings .quick-toggle,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
 .bms-popup-background-light .quick-settings .icon-button,
 .bms-popup-background-light .quick-settings-system-item .button,
 .bms-popup-background-light .quick-settings-system-item .icon-button,
 .bms-popup-background-light .quick-settings-system-item .power-item {
-    color: #ffffff !important;
-    background-color: rgba(60, 54, 78, 0.56) !important;
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(46, 34, 66, 0.66) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .bms-popup-background-light .quick-settings .quick-toggle:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:focus,
@@ -246,7 +248,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .power-item:hover,
 .bms-popup-background-light .quick-settings-system-item .power-item:focus {
-    background-color: rgba(68, 61, 88, 0.66) !important;
+    background-color: rgba(56, 42, 82, 0.74) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active,
@@ -254,24 +256,24 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .button:active,
 .bms-popup-background-light .quick-settings-system-item .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .power-item:active {
-    background-color: rgba(76, 68, 98, 0.76) !important;
+    background-color: rgba(64, 48, 92, 0.84) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {
-    color: #ffffff !important;
-    background-color: -st-accent-color !important;
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:hover:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
-    color: #ffffff !important;
-    background-color: st-darken(-st-accent-color, 4%) !important;
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: st-darken(${QS_ACTIVE_BG}, 4%) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked:active,
 .bms-popup-background-light .quick-settings .quick-toggle:active:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:active {
-    color: #ffffff !important;
-    background-color: st-darken(-st-accent-color, 9%) !important;
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: st-darken(${QS_ACTIVE_BG}, 9%) !important;
 }
 /* <<< nebula-quick-settings-white <<< */
 CSS
@@ -280,9 +282,9 @@ CSS
         cp -a "$css" "$css.bak-$(date +%Y%m%d-%H%M%S)"
         cp "$tmp" "$css"
         reload_shell_theme
-        echo "  Quick Settings white text override: $action ($css)"
+        echo "  Quick Settings text override: $action ($css)"
     else
-        echo "  Quick Settings white text override: already $action"
+        echo "  Quick Settings text override: already $action"
     fi
     rm -f "$tmp"
 }
@@ -430,7 +432,7 @@ echo "  popup.blur                = $(gs get org.gnome.shell.extensions.blur-my-
 echo "  popup.blur-quick-settings = $(gs get org.gnome.shell.extensions.blur-my-shell.popup blur-quick-settings 2>/dev/null || echo '?')"
 echo "  popup.pipeline            = $(gs get org.gnome.shell.extensions.blur-my-shell.popup pipeline 2>/dev/null || echo '?')"
 echo "  popup.style-popup         = $(gs get org.gnome.shell.extensions.blur-my-shell.popup style-popup 2>/dev/null || echo '?')"
-echo "  Quick Settings white text  = $(grep -cF "$QS_CSS_BEGIN" "$EXT_DIR/stylesheet.css" 2>/dev/null || echo 0) override block(s) in BMS stylesheet"
+echo "  Quick Settings text ($QS_TEXT_COLOR) = $(grep -cF "$QS_CSS_BEGIN" "$EXT_DIR/stylesheet.css" 2>/dev/null || echo 0) override block(s) in BMS stylesheet"
 echo
 echo "Done. On Wayland, log out and back in for the theme change to take effect."
 echo "Lock-screen blur needs no logout: lock once with Super+L and it is there."
