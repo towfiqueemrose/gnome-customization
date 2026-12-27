@@ -304,7 +304,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `~/.local/bin/fix-overview-blur.sh` | symlink to this repo |
 | `~/.local/bin/set-gdm-blur.sh` | symlink to this repo |
 | `~/.local/bin/apply-font-color.sh` | symlink to this repo |
-| `~/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/stylesheet.css` | marker block `/* >>> nebula-quick-settings-white >>> */` making Quick Settings tile labels/icons `#87b9fb` on dark navy pills and giving notification cards a dark navy background (`rgba(18, 28, 46, 0.86)`) with a soft blue border so the blue text stays visible (backup `*.bak-*`) |
+| `~/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/stylesheet.css` | marker block `/* >>> nebula-quick-settings-white >>> */` giving Quick Settings disabled buttons a faded translucent pill (`rgba(14, 22, 36, 0.35)`) and enabled buttons a solid `#14263E` fill with a blue border, and giving notification / calendar event / weather / world-clocks cards a dark navy background (`rgba(18, 28, 46, 0.86)`) with a soft blue border so `#87b9fb` text stays visible (backup `*.bak-*`) |
 | `~/.themes/<theme>/gnome-shell/gnome-shell.css` | `#overviewGroup` background → `transparent` and foreground `color:` → blue (backups kept as `*.bak-*`, `*.bak-fontcolor`) |
 | `~/.config/gtk-3.0/gtk.css` | `@define-color *_fg_color` blue overrides (backup `.bak-fontcolor`) |
 | `~/.config/gtk-4.0/gtk.css` | named colours + `:root { --*-fg-color }` blue overrides (backup `.bak-fontcolor`) |

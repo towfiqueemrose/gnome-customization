@@ -47,10 +47,13 @@ APPS_BLUR_RADIUS=18
 
 # Marker block appended to Blur My Shell's stylesheet to make Quick Settings
 # tile labels/icons blue (#87b9fb) on dark translucent pills, overriding
-# BMS's style-popup=0 dark text. Active tiles get a darker navy fill so the
-# same blue text stays legible on them.
+# BMS's style-popup=0 dark text. Disabled tiles stay faded/translucent while
+# enabled tiles get a solid navy fill and a bright blue edge so the two states
+# are easy to tell apart.
 QS_TEXT_COLOR="${QS_TEXT_COLOR:-#87b9fb}"
 QS_ACTIVE_BG="${QS_ACTIVE_BG:-#14263E}"
+QS_INACTIVE_BG="${QS_INACTIVE_BG:-rgba(14, 22, 36, 0.35)}"
+QS_INACTIVE_FG="${QS_INACTIVE_FG:-rgba(135, 185, 251, 0.62)}"
 QS_CSS_BEGIN="/* >>> nebula-quick-settings-white >>> */"
 QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
 
@@ -224,16 +227,18 @@ qs_text_css() { # apply | remove
 /* >>> nebula-quick-settings-white >>> */
 /* Blur My Shell style-popup=0 ("light translucent controls") sets dark text
    on Quick Settings tiles, which is illegible over the dark glass popup.
-   Keep tile labels and icons ${QS_TEXT_COLOR} on translucent navy pills;
-   enabled tiles get a darker ${QS_ACTIVE_BG} fill for the same blue text. */
+   Disabled tiles get a faded translucent ${QS_INACTIVE_BG} pill with dimmed
+   ${QS_INACTIVE_FG} text; enabled (:checked) tiles get a solid ${QS_ACTIVE_BG}
+   fill, a bright blue border and full ${QS_TEXT_COLOR} text. */
 .bms-popup-background-light .quick-settings .quick-toggle,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
 .bms-popup-background-light .quick-settings .icon-button,
 .bms-popup-background-light .quick-settings-system-item .button,
 .bms-popup-background-light .quick-settings-system-item .icon-button,
 .bms-popup-background-light .quick-settings-system-item .power-item {
-    color: ${QS_TEXT_COLOR} !important;
-    background-color: rgba(24, 34, 54, 0.80) !important;
+    color: ${QS_INACTIVE_FG} !important;
+    background-color: ${QS_INACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.10);
 }
 .bms-popup-background-light .quick-settings .quick-toggle:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:focus,
@@ -247,7 +252,8 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .power-item:hover,
 .bms-popup-background-light .quick-settings-system-item .power-item:focus {
-    background-color: rgba(28, 40, 64, 0.84) !important;
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(24, 36, 56, 0.58) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active,
@@ -255,24 +261,27 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .button:active,
 .bms-popup-background-light .quick-settings-system-item .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .power-item:active {
-    background-color: rgba(34, 48, 76, 0.88) !important;
+    background-color: rgba(30, 44, 68, 0.66) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {
     color: ${QS_TEXT_COLOR} !important;
     background-color: ${QS_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.55);
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:hover:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-darken(${QS_ACTIVE_BG}, 4%) !important;
+    border-color: rgba(135, 185, 251, 0.65);
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked:active,
 .bms-popup-background-light .quick-settings .quick-toggle:active:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:active {
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-darken(${QS_ACTIVE_BG}, 9%) !important;
+    border-color: rgba(135, 185, 251, 0.7);
 }
 
 /* Notification cards: style-popup=0 makes them white-translucent, which hides
@@ -330,6 +339,82 @@ qs_text_css() { # apply | remove
 .message-header .message-source-icon,
 .message-box .message-content .message-title,
 .message-box .message-content .message-body {
+    color: ${QS_TEXT_COLOR} !important;
+}
+
+/* Events / weather / world-clocks cards under the calendar month grid:
+   style-popup=0 gives them white-translucent backgrounds that wash out the
+   light-blue text. Match the dark navy notification cards instead. */
+.events-button,
+.world-clocks-button,
+.weather-button,
+.bms-popup-background-light .events-button,
+.bms-popup-background-light .world-clocks-button,
+.bms-popup-background-light .weather-button,
+.bms-popup-surface-light .events-button,
+.bms-popup-surface-light .world-clocks-button,
+.bms-popup-surface-light .weather-button,
+.bms-popup-background-dark .events-button,
+.bms-popup-background-dark .world-clocks-button,
+.bms-popup-background-dark .weather-button,
+.bms-popup-surface-dark .events-button,
+.bms-popup-surface-dark .world-clocks-button,
+.bms-popup-surface-dark .weather-button {
+    background-color: rgba(18, 28, 46, 0.86) !important;
+    border: 1px solid rgba(135, 185, 251, 0.28);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    color: ${QS_TEXT_COLOR} !important;
+}
+.events-button:hover,
+.world-clocks-button:hover,
+.weather-button:hover,
+.bms-popup-background-light .events-button:hover,
+.bms-popup-background-light .world-clocks-button:hover,
+.bms-popup-background-light .weather-button:hover,
+.bms-popup-surface-light .events-button:hover,
+.bms-popup-background-dark .events-button:hover,
+.bms-popup-background-dark .world-clocks-button:hover,
+.bms-popup-background-dark .weather-button:hover {
+    background-color: rgba(30, 46, 72, 0.9) !important;
+}
+.events-button:active,
+.events-button:focus,
+.world-clocks-button:active,
+.world-clocks-button:focus,
+.weather-button:active,
+.weather-button:focus,
+.bms-popup-background-light .events-button:active,
+.bms-popup-background-light .events-button:focus,
+.bms-popup-background-light .world-clocks-button:active,
+.bms-popup-background-light .world-clocks-button:focus,
+.bms-popup-background-light .weather-button:active,
+.bms-popup-background-light .weather-button:focus,
+.bms-popup-background-dark .events-button:active,
+.bms-popup-background-dark .events-button:focus,
+.bms-popup-background-dark .world-clocks-button:active,
+.bms-popup-background-dark .world-clocks-button:focus,
+.bms-popup-background-dark .weather-button:active,
+.bms-popup-background-dark .weather-button:focus {
+    background-color: rgba(36, 54, 84, 0.92) !important;
+}
+.events-button .events-box .events-list .event-box {
+    background-color: rgba(30, 46, 72, 0.6);
+    border-radius: 8px;
+    padding: 4px 6px;
+}
+.events-button StLabel,
+.events-button .events-box .events-title,
+.events-button .events-box .events-list .event-box .event-summary,
+.events-button .events-box .events-list .event-box .event-time,
+.events-button .events-box .events-list .event-placeholder,
+.world-clocks-button StLabel,
+.world-clocks-button .world-clocks-header,
+.world-clocks-button .world-clocks-grid .world-clocks-timezone,
+.world-clocks-button .world-clocks-grid .world-clocks-time,
+.weather-button StLabel,
+.weather-button .weather-box .weather-header-box .weather-header,
+.weather-button .weather-box .weather-grid .weather-forecast-time,
+.weather-button .weather-box .weather-grid .weather-forecast-temp {
     color: ${QS_TEXT_COLOR} !important;
 }
 /* <<< nebula-quick-settings-white <<< */
