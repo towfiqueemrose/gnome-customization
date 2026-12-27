@@ -274,6 +274,64 @@ qs_text_css() { # apply | remove
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-darken(${QS_ACTIVE_BG}, 9%) !important;
 }
+
+/* Notification cards: style-popup=0 makes them white-translucent, which hides
+   the light-blue text. Give every notification a dark translucent navy card
+   with a soft blue edge so it stands out over the glass popup and wallpaper. */
+.message,
+.notification-banner,
+.bms-popup-background-light .message,
+.bms-popup-surface-light .message,
+.bms-popup-background-dark .message,
+.bms-popup-surface-dark .message,
+.bms-popup-background-light .message-list .message,
+.bms-popup-surface-light .message-list .message,
+.bms-popup-background-dark .message-list .message,
+.bms-popup-surface-dark .message-list .message {
+    background-color: rgba(18, 28, 46, 0.86) !important;
+    border: 1px solid rgba(135, 185, 251, 0.28);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    color: ${QS_TEXT_COLOR} !important;
+}
+.message:second-in-stack,
+.bms-popup-background-light .message:second-in-stack,
+.bms-popup-surface-light .message:second-in-stack,
+.bms-popup-background-dark .message:second-in-stack,
+.bms-popup-surface-dark .message:second-in-stack {
+    background-color: rgba(22, 34, 54, 0.82) !important;
+}
+.message:lower-in-stack,
+.bms-popup-background-light .message:lower-in-stack,
+.bms-popup-surface-light .message:lower-in-stack,
+.bms-popup-background-dark .message:lower-in-stack,
+.bms-popup-surface-dark .message:lower-in-stack {
+    background-color: rgba(14, 22, 38, 0.78) !important;
+}
+.message-list .message:hover,
+.message-list .message:focus,
+.message-list .message:active,
+.bms-popup-background-light .message-list .message:hover,
+.bms-popup-surface-light .message-list .message:hover,
+.bms-popup-background-dark .message-list .message:hover,
+.bms-popup-surface-dark .message-list .message:hover,
+.bms-popup-background-light .message-list .message:focus,
+.bms-popup-surface-light .message-list .message:focus,
+.bms-popup-background-dark .message-list .message:focus,
+.bms-popup-surface-dark .message-list .message:focus,
+.bms-popup-background-light .message-list .message:active,
+.bms-popup-surface-light .message-list .message:active,
+.bms-popup-background-dark .message-list .message:active,
+.bms-popup-surface-dark .message-list .message:active {
+    background-color: rgba(30, 46, 72, 0.9) !important;
+}
+.message-header,
+.message-header .message-header-content .event-time,
+.message-header .message-header-content .message-source-title,
+.message-header .message-source-icon,
+.message-box .message-content .message-title,
+.message-box .message-content .message-body {
+    color: ${QS_TEXT_COLOR} !important;
+}
 /* <<< nebula-quick-settings-white <<< */
 CSS
     fi
