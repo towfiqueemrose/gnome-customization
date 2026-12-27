@@ -46,11 +46,11 @@ APPS_PIPELINE_NAME="Soft (apps)"
 APPS_BLUR_RADIUS=18
 
 # Marker block appended to Blur My Shell's stylesheet to make Quick Settings
-# tile labels/icons purple (#aa79f7) on dark translucent pills, overriding
-# BMS's style-popup=0 dark text. Active tiles get a darker purple fill so the
-# same purple text stays legible on them.
-QS_TEXT_COLOR="${QS_TEXT_COLOR:-#aa79f7}"
-QS_ACTIVE_BG="${QS_ACTIVE_BG:-#4A2068}"
+# tile labels/icons blue (#87b9fb) on dark translucent pills, overriding
+# BMS's style-popup=0 dark text. Active tiles get a darker navy fill so the
+# same blue text stays legible on them.
+QS_TEXT_COLOR="${QS_TEXT_COLOR:-#87b9fb}"
+QS_ACTIVE_BG="${QS_ACTIVE_BG:-#14263E}"
 QS_CSS_BEGIN="/* >>> nebula-quick-settings-white >>> */"
 QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
 
@@ -58,7 +58,7 @@ QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
 # brighter, clearer glass: softer blur, lifted brightness, a little saturation
 # and a hint of grain to avoid banding. POPUP_STYLE=0 selects the light
 # translucent controls in Blur My Shell 80+; the marker block above then keeps
-# tile labels/icons purple on dark translucent pills.
+# tile labels/icons blue on dark translucent pills.
 POPUP_PIPELINE_ID="pipeline_popup_glass"
 POPUP_PIPELINE_NAME="Brighter Glass (popups)"
 POPUP_BLUR_RADIUS=26
@@ -224,8 +224,8 @@ qs_text_css() { # apply | remove
 /* >>> nebula-quick-settings-white >>> */
 /* Blur My Shell style-popup=0 ("light translucent controls") sets dark text
    on Quick Settings tiles, which is illegible over the dark glass popup.
-   Keep tile labels and icons ${QS_TEXT_COLOR} on translucent purple pills;
-   enabled tiles get a darker ${QS_ACTIVE_BG} fill for the same purple text. */
+   Keep tile labels and icons ${QS_TEXT_COLOR} on translucent navy pills;
+   enabled tiles get a darker ${QS_ACTIVE_BG} fill for the same blue text. */
 .bms-popup-background-light .quick-settings .quick-toggle,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
 .bms-popup-background-light .quick-settings .icon-button,
@@ -233,8 +233,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button,
 .bms-popup-background-light .quick-settings-system-item .power-item {
     color: ${QS_TEXT_COLOR} !important;
-    background-color: rgba(46, 34, 66, 0.66) !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    background-color: rgba(24, 34, 54, 0.80) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:focus,
@@ -248,7 +247,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .power-item:hover,
 .bms-popup-background-light .quick-settings-system-item .power-item:focus {
-    background-color: rgba(56, 42, 82, 0.74) !important;
+    background-color: rgba(28, 40, 64, 0.84) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active,
@@ -256,7 +255,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .button:active,
 .bms-popup-background-light .quick-settings-system-item .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .power-item:active {
-    background-color: rgba(64, 48, 92, 0.84) !important;
+    background-color: rgba(34, 48, 76, 0.88) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {

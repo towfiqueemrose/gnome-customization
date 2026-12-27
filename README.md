@@ -1,14 +1,14 @@
-# GNOME Blur & Purple Text Customization
+# GNOME Blur & Blue Text Customization
 
 A personal, reversible blur + text-colour setup for **GNOME 51 on Wayland**:
 
 - blurred overview and lock screen
 - translucent app windows (Files, Settings, Ptyxis, kitty) with the **blurred wallpaper** behind them (not the windows stacked behind)
 - brighter "clear glass" Quick Settings, calendar, notifications and dialogs
-- a **dark glass top panel** (radius 14, near-black blurred bar so the lavender text stays readable)
+- a **dark glass top panel** (radius 14, near-black blurred bar so the blue text stays readable)
 - blurred **GDM login screen** (blurred Nebula wallpaper)
 - dock blur intentionally kept **off**
-- a purple **default text colour** (`#aa79f7`) across GTK apps,
+- a light blue **default text colour** (`#87b9fb`) across GTK apps,
   GNOME Shell, kitty, Ptyxis and the GDM login screen — error / success /
   warning and accent colours stay semantic
 
@@ -58,7 +58,7 @@ see [Wallpaper](#3-wallpaper) and [Requirements](#requirements).
 | A GNOME Shell theme | default assumes **Nebula-Glass** at `~/.themes/Nebula-Glass/gnome-shell/gnome-shell.css`; override with `THEME_DIR` |
 | `gjs`, `dconf`, `gsettings` | normally preinstalled |
 | `python3`, `perl` | used by the text-colour script to patch the shell theme |
-| [Matugen](https://github.com/InioX/matugen) | optional but recommended; keeps the purple text after wallpaper/theme changes |
+| [Matugen](https://github.com/InioX/matugen) | optional but recommended; keeps the blue text after wallpaper/theme changes |
 | ImageMagick (`magick`) | optional; used to generate the GDM blur from the wallpaper |
 | `sudo` | only for the GDM login-screen part |
 
@@ -146,7 +146,7 @@ This:
   (as `*.bak-<timestamp>`),
 - symlinks them to this repository (edits here take effect immediately),
 - applies the Blur My Shell settings and the theme CSS patch,
-- applies the lavender text colour to GTK, GNOME Shell and terminals.
+- applies the blue text colour to GTK, GNOME Shell and terminals.
 
 ### 5. Apply the GDM login-screen blur and text colour
 
@@ -161,31 +161,31 @@ sudo ~/.local/bin/apply-font-color.sh --gdm
 `set-gdm-blur.sh` copies the blurred wallpaper to
 `/usr/share/backgrounds/nebula-glass/`, installs the GDM-only extension
 `nebula-gdm-bg@local`, writes `/etc/dconf/db/gdm.d/00-nebula-background`, and
-runs `dconf update`. The second command appends the purple text block to that
+runs `dconf update`. The second command appends the blue text block to that
 extension's `gdm.css`.
 
 > Run the font command **after** `set-gdm-blur.sh`. The blur script preserves
-> an existing font block, so re-running it later does not lose the purple text.
+> an existing font block, so re-running it later does not lose the blue text.
 
 ### 6. Log out / reboot
 
 - Log out and back in: Wayland loads the theme CSS at session start.
-- Reboot (or log out to GDM) to see the login-screen blur and purple text.
+- Reboot (or log out to GDM) to see the login-screen blur and blue text.
 
 ---
 
 ## Text colour in detail
 
-The default colour is **`#aa79f7`**. White and black/dark foreground colours
+The default colour is **`#87b9fb`**. White and black/dark foreground colours
 are remapped to it (semantic status colours stay intact); accent buttons get a
-darker accent surface (`#4A2068`) so the same purple text stays readable.
+darker accent surface (`#14263E`) so the same blue text stays readable.
 
 ```bash
 # apply / re-apply (safe to run repeatedly)
 ~/.local/bin/apply-font-color.sh
 
 # change the colour everywhere
-TEXT_COLOR='#7D64AD' ~/.local/bin/apply-font-color.sh
+TEXT_COLOR='#5B8FD9' ~/.local/bin/apply-font-color.sh
 
 # revert the in-session part (GTK, Shell, kitty, Ptyxis)
 ~/.local/bin/apply-font-color.sh --revert
@@ -199,10 +199,10 @@ What it touches:
 
 | Area | File / mechanism |
 |---|---|
-| GTK3 apps | `@define-color *_fg_color` overrides in `~/.config/gtk-3.0/gtk.css` |
-| GTK4 / libadwaita | `@define-color` + `:root { --*-fg-color }` in `~/.config/gtk-4.0/gtk.css` |
-| Future wallpaper/theme changes | the Matugen GTK templates are edited too, so regeneration keeps purple |
-| GNOME Shell | `color:` values in `~/.themes/<theme>/gnome-shell/gnome-shell.css` (panel, overview, Quick Settings, notifications, lock screen) |
+| GTK3 apps | `@define-color *_fg_color` + `* { color: #87b9fb !important; text-shadow: none !important; }` in `~/.config/gtk-3.0/gtk.css` (beats the active GTK theme) |
+| GTK4 / libadwaita | `@define-color` + `:root { --*-fg-color }` + the same global `!important` rule in `~/.config/gtk-4.0/gtk.css` |
+| Future wallpaper/theme changes | the Matugen GTK templates are edited too, so regeneration keeps blue |
+| GNOME Shell | all white/black `color:` values in `~/.themes/<theme>/gnome-shell/gnome-shell.css` and extension stylesheets (Blur My Shell, dash-to-dock, clipboard-indicator overrides), plus `text-shadow: none` |
 | kitty | `foreground` block appended to `~/.config/kitty/kitty.conf` |
 | Ptyxis | `~/.local/share/org.gnome.Ptyxis/palettes/nebula-purple.palette` + the active profile's `palette` key |
 | GDM | font block in `nebula-gdm-bg@local/gdm.css` |
@@ -211,13 +211,13 @@ Deliberately **not** changed:
 
 - `error` / `destructive` red, `success` green, warning amber (`#cd9309`)
 - the privacy indicator (`#ff7800`)
-- background, border and shadow colours (only `color:` foregrounds are remapped)
+- background, border and shadow colours (only `color:` foregrounds are remapped, and `text-shadow` is set to `none`)
 
 Persistence:
 
 - The GTK templates under `~/.config/matugen/templates/` are edited in place.
   A wallpaper change runs Matugen again and the new `gtk-3.0/gtk.css` /
-  `gtk-4.0/gtk.css` still contain the purple foreground.
+  `gtk-4.0/gtk.css` still contain the blue foreground.
 - The shell theme is a static file, so a **theme reinstall/update** overwrites
   it; re-run `apply-font-color.sh` after such an update.
 - Everything else survives logout/reboot because the files persist.
@@ -236,18 +236,18 @@ Visual checklist:
 - log out → GDM shows the blurred Nebula wallpaper
 - top panel is **darkly** blurred — a black-glass strip, not the default heavy blur
 - dock is **not** blurred
-- Files / Settings / Text Editor → labels and body text are lavender purple
-- panel clock, overview labels, Quick Settings, notifications → purple
-- new kitty / Ptyxis window → purple default text
+- Files / Settings / Text Editor → labels and body text are #87b9fb blue
+- panel clock, overview labels, Quick Settings, notifications → blue
+- new kitty / Ptyxis window → blue default text
 - error / success / warning text → still red / green / amber
-- lock screen (`Super+L`) → purple text on the blurred wallpaper
-- GDM login screen → purple login text
+- lock screen (`Super+L`) → blue text on the blurred wallpaper
+- GDM login screen → blue login text
 
 Command-line check:
 
 ```bash
 # GTK overrides are present
-grep -c 'aa79f7' ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
+grep -c '87b9fb' ~/.config/gtk-3.0/gtk.css ~/.config/gtk-4.0/gtk.css
 # shell theme has no white/black foreground left (semantic colours excluded)
 grep -cEi '^\s*color:\s*(#ffffff|#fafafb|#000000|white|black)' \
   ~/.themes/Nebula-Glass/gnome-shell/gnome-shell.css   # 0
@@ -289,7 +289,7 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `applications.pipeline` | `pipeline_apps_soft` | radius 18, brightness 0.6 |
 | `popup.blur` | `true` | Quick Settings/calendar/notifications/dialogs |
 | `popup.override-background` | `true` | drop the stock opaque panel background |
-| `popup.style-popup` | `0` | light translucent controls, with a marker block in BMS's `stylesheet.css` that keeps tile labels/icons `#aa79f7` on dark translucent pills (active tiles get a darker purple fill) |
+| `popup.style-popup` | `0` | light translucent controls, with a marker block in BMS's `stylesheet.css` that keeps tile labels/icons `#87b9fb` on dark translucent pills (active tiles get a darker navy fill) |
 | `popup.pipeline` | `pipeline_popup_glass` | radius 26, brightness 1.0, +0.07 lift, sat 1.12, subtle grain |
 | `panel.blur` | `true` | dark glass blur on the top panel |
 | `panel.pipeline` | `pipeline_panel_soft` | radius 14, brightness 0.45 (soft and dark; the default radius is 30) |
@@ -304,11 +304,11 @@ GSETTINGS_SCHEMA_DIR="$D" gsettings get org.gnome.shell.extensions.blur-my-shell
 | `~/.local/bin/fix-overview-blur.sh` | symlink to this repo |
 | `~/.local/bin/set-gdm-blur.sh` | symlink to this repo |
 | `~/.local/bin/apply-font-color.sh` | symlink to this repo |
-| `~/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/stylesheet.css` | marker block `/* >>> nebula-quick-settings-white >>> */` making Quick Settings tile labels/icons `#aa79f7` on dark pills (backup `*.bak-*`) |
-| `~/.themes/<theme>/gnome-shell/gnome-shell.css` | `#overviewGroup` background → `transparent` and foreground `color:` → purple (backups kept as `*.bak-*`, `*.bak-fontcolor`) |
-| `~/.config/gtk-3.0/gtk.css` | `@define-color *_fg_color` purple overrides (backup `.bak-fontcolor`) |
-| `~/.config/gtk-4.0/gtk.css` | named colours + `:root { --*-fg-color }` purple overrides (backup `.bak-fontcolor`) |
-| `~/.config/matugen/templates/gtk-{3,4}.0/gtk.css` | template foreground colours → purple (backup `.bak-fontcolor`) |
+| `~/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/stylesheet.css` | marker block `/* >>> nebula-quick-settings-white >>> */` making Quick Settings tile labels/icons `#87b9fb` on dark pills (backup `*.bak-*`) |
+| `~/.themes/<theme>/gnome-shell/gnome-shell.css` | `#overviewGroup` background → `transparent` and foreground `color:` → blue (backups kept as `*.bak-*`, `*.bak-fontcolor`) |
+| `~/.config/gtk-3.0/gtk.css` | `@define-color *_fg_color` blue overrides (backup `.bak-fontcolor`) |
+| `~/.config/gtk-4.0/gtk.css` | named colours + `:root { --*-fg-color }` blue overrides (backup `.bak-fontcolor`) |
+| `~/.config/matugen/templates/gtk-{3,4}.0/gtk.css` | template foreground colours → blue (backup `.bak-fontcolor`) |
 | `~/.config/kitty/kitty.conf` | `# >>> font-color >>>` foreground block |
 | `~/.local/share/org.gnome.Ptyxis/palettes/nebula-purple.palette` | Ptyxis palette; profile `palette=nebula-purple` |
 | `/usr/share/backgrounds/nebula-glass/nebula-blur-1920x1080.png` | blurred GDM wallpaper |
@@ -347,7 +347,7 @@ POPUP_STYLE=0             # 0 = light controls (readable on bright glass), 2 = d
 PANEL_BLUR_RADIUS=14      # top panel: 30 = default, lower = less blur
 PANEL_BRIGHTNESS=0.45     # 1.0 = wallpaper as-is, lower = darker (black glass)
 PANEL_STYLE=2             # 0 = transparent, 2 = dark panel, 4 = automatic light/dark
-                          # the dark overlay is what makes the purple text readable
+                          # the dark overlay is what makes the blue text readable
                           # on bright wallpapers
 ```
 
@@ -404,15 +404,15 @@ dconf load /org/gnome/shell/extensions/blur-my-shell/ < blur/settings/blur-my-sh
   JS; log out/in. Plain `gsettings` changes apply live.
 - **Theme update removed the overview blur** — the update overwrote
   `gnome-shell.css`; run `fix-overview-blur.sh` again.
-- **Theme update removed the purple text** — the same overwrite; run
+- **Theme update removed the blue text** — the same overwrite; run
   `apply-font-color.sh` again. It detects the fresh file and re-backups it.
 - **A GTK app still shows white text** — GTK CSS is read at app start; close and
   reopen the app. Flatpak/Snap apps may ignore user GTK CSS entirely.
 - **Wallpaper change reset the GTK colours** — the Matugen templates were
-  patched, so it should keep purple. If an update replaced the templates, run
+  patched, so it should keep blue. If an update replaced the templates, run
   `apply-font-color.sh` once more.
-- **Purple is hard to read on a light background** — `#aa79f7` is tuned for the
-  dark Nebula theme. Use `TEXT_COLOR='#7D64AD'` or a darker purple if needed.
+- **Blue is light, so it needs a dark surface** — `#87b9fb` is tuned for the
+  dark Nebula theme. Use `TEXT_COLOR='#5B8FD9'` or a darker blue if needed.
 - **GDM change not visible** — log out/reboot. The GDM CSS is loaded at greeter
   start; `set-gdm-blur.sh` runs `dconf update` for you. Re-run
   `apply-font-color.sh --gdm` after any `set-gdm-blur.sh` run.
@@ -434,9 +434,9 @@ dconf load /org/gnome/shell/extensions/blur-my-shell/ < blur/settings/blur-my-sh
   not read `~/.config/gtk-{3,4}.0/gtk.css`.
 - **Qt apps** only follow the colour if they are configured to use the GTK
   palette (`QT_QPA_PLATFORMTHEME=gtk3` / `qt5ct`).
-- **Light surfaces**: `#8F73BB` has roughly 3.3:1 contrast on white. It is fine
-  on the dark Nebula theme but low-contrast on light dialogs. Semantic and
-  dark-on-light colours are intentionally left alone.
+- **Light surfaces**: `#87b9fb` has roughly 2:1 contrast on white. Our dark
+  pills and accent surfaces keep it readable; light dialogs in apps that ignore
+  `~/.config/gtk-{3,4}.0/gtk.css` may still show their own text colour.
 - **GDM** needs root and a logout/reboot to reload the greeter CSS.
 - **Shell theme updates** overwrite `gnome-shell.css`; re-run
   `apply-font-color.sh`.

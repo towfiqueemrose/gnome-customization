@@ -9,24 +9,28 @@
 #   apply-font-color.sh --revert-gdm # remove the GDM text colour (sudo)
 #
 # Colour can be overridden:  TEXT_COLOR='#8F73BB' apply-font-color.sh
-# Default: #aa79f7 (purple; replaces white/black foreground colours).
+# Default: #87b9fb (light blue; replaces white/black foreground colours).
 #
 # What it changes:
 #   * Matugen GTK templates -> future wallpaper/theme generations keep purple
-#   * ~/.config/gtk-{3,4}.0/gtk.css (regenerated through Matugen)
+#   * ~/.config/gtk-{3,4}.0/gtk.css (regenerated through Matugen), with a
+#     global !important foreground rule that beats the active GTK theme
 #   * ~/.themes/*/gnome-shell/gnome-shell.css (foreground colours only)
+#   * Blur My Shell's stylesheet.css (all white/black foregrounds, including
+#     its !important rules, plus third-party extension label overrides)
+#   * removes text-shadow from GTK and GNOME Shell stylesheets
 #   * kitty.conf foreground
 #   * a Ptyxis palette + the active profile palette
 #
-# Semantic colours (error red, success green, warning amber, accent button
-# text) are deliberately left alone.
+# Semantic colours (error red, success green, warning amber) are left alone.
 set -euo pipefail
 
-TEXT_COLOR="${TEXT_COLOR:-#aa79f7}"
-# Darker accent surface so #aa79f7 text stays legible on accent buttons.
-ACCENT_BG_COLOR="${ACCENT_BG_COLOR:-#4A2068}"
+TEXT_COLOR="${TEXT_COLOR:-#87b9fb}"
+# Darker accent surface so #87b9fb text stays legible on accent buttons.
+ACCENT_BG_COLOR="${ACCENT_BG_COLOR:-#14263E}"
 MATUGEN_DIR="${MATUGEN_DIR:-$HOME/.config/matugen}"
 SHELL_CSS="${THEME_DIR:-$HOME/.themes/Nebula-Glass/gnome-shell}/gnome-shell.css"
+BMS_CSS="${BMS_CSS:-$HOME/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/stylesheet.css}"
 KITTY_CONF="${KITTY_CONF:-$HOME/.config/kitty/kitty.conf}"
 PTYXIS_PALETTES="${PTYXIS_PALETTES:-$HOME/.local/share/org.gnome.Ptyxis/palettes}"
 PTYXIS_PALETTE_NAME="nebula-purple"
@@ -39,6 +43,8 @@ GDM_CSS="${GDM_CSS:-/usr/share/gnome-shell/extensions/nebula-gdm-bg@local/gdm.cs
 MARK_BEGIN="/* >>> font-color >>> */"
 MARK_END="/* <<< font-color <<< */"
 SHELL_MARK="/* font-color: applied */"
+GLOBAL_BEGIN="/* >>> font-color-shell-global >>> */"
+GLOBAL_END="/* <<< font-color-shell-global <<< */"
 
 log()  { printf '[font-color] %s\n' "$*"; }
 warn() { printf '[font-color] WARNING: %s\n' "$*" >&2; }
@@ -75,14 +81,24 @@ patch_matugen_templates() {
         ' "$file"
     done
 
+    # Goes in the templates so a wallpaper-triggered Matugen run cannot drop
+    # the overrides again.
+    if [ -f "$gtk3" ]; then
+        remove_marker_block "$gtk3"
+        {
+            printf '\n%s\n' "$MARK_BEGIN"
+            print_global_gtk_rules
+            printf '%s\n' "$MARK_END"
+        } >> "$gtk3"
+        log "gtk3 template: added global foreground override"
+    fi
     # libadwaita 1.10 resolves text through CSS variables, not only named
-    # colours, so write the variables too. It goes in the template so a
-    # wallpaper-triggered Matugen run cannot drop it again.
+    # colours, so write the variables too.
     if [ -f "$gtk4" ]; then
         remove_marker_block "$gtk4"
-        cat >> "$gtk4" <<EOF
-
-$MARK_BEGIN
+        {
+            printf '\n%s\n' "$MARK_BEGIN"
+            cat <<EOF
 :root {
     --window-fg-color: $TEXT_COLOR;
     --view-fg-color: $TEXT_COLOR;
@@ -102,9 +118,11 @@ $MARK_BEGIN
     --accent-color: $ACCENT_BG_COLOR;
     --accent-bg-color: $ACCENT_BG_COLOR;
 }
-$MARK_END
 EOF
-        log "gtk4 template: added :root font-colour variables"
+            print_global_gtk_rules
+            printf '%s\n' "$MARK_END"
+        } >> "$gtk4"
+        log "gtk4 template: added :root font-colour variables + global override"
     fi
 }
 
@@ -153,6 +171,7 @@ apply_gtk_current() {
                 printf '    --accent-bg-color: %s;\n' "$ACCENT_BG_COLOR"
                 printf '}\n'
             fi
+            print_global_gtk_rules
             printf '%s\n' "$MARK_END"
         } >> "$css"
         log "gtk override appended: $css"
@@ -168,16 +187,13 @@ patch_shell() {
     fi
     if [ -e "$bak" ] && { grep -qF "$SHELL_MARK" "$SHELL_CSS" \
         || { grep -qiF "$TEXT_COLOR" "$SHELL_CSS" && ! grep -qiF "$TEXT_COLOR" "$bak"; }; }; then
-        # Already patched: start from the untouched stylesheet so a colour
-        # change (TEXT_COLOR=...) is a clean remap.
         cp -a "$bak" "$SHELL_CSS"
     else
-        # First run, or the theme was updated behind our back. Treat the
-        # current file as the new original.
         cp -a "$SHELL_CSS" "$bak"
         log "backup: $bak"
     fi
     python3 "$helper" "$SHELL_CSS" "$TEXT_COLOR"
+    remove_marker_block "$SHELL_CSS"
     printf '\n%s\n' "$SHELL_MARK" >> "$SHELL_CSS"
 }
 
@@ -231,10 +247,82 @@ revert_ptyxis_palette() {
 }
 
 remove_marker_block() {
-    local file="$1"
+    local file="$1" begin="${2:-$MARK_BEGIN}" end="${3:-$MARK_END}"
     [ -f "$file" ] || return 0
     # Use {} delimiters: the marker itself contains '/'.
-    perl -0pi -e "s{\n?\Q$MARK_BEGIN\E.*?\Q$MARK_END\E\n?}{\n}s" "$file"
+    perl -0pi -e "s{\n?\Q$begin\E.*?\Q$end\E\n?}{\n}s" "$file"
+}
+
+# GTK user stylesheets have lower priority than the theme/application CSS, so
+# @define-color / :root variables alone lose to themes such as deepin. An
+# !important universal rule wins regardless of the active GTK theme.
+print_global_gtk_rules() {
+    cat <<EOF
+* {
+    color: $TEXT_COLOR !important;
+    text-shadow: none !important;
+}
+EOF
+}
+
+# Third-party shell extensions (clipboard-indicator, dash-to-dock) ship their
+# own stylesheets loaded after the user theme; override their labels from the
+# end of BMS's stylesheet (BMS is enabled after both).
+print_global_shell_rules() {
+    cat <<EOF
+$SHELL_MARK
+$GLOBAL_BEGIN
+* {
+    text-shadow: none !important;
+}
+.clipboard-indicator-hbox,
+.clipboard-indicator-hbox.private-mode,
+.ci-notification-label,
+.clipboard-indicator-empty-state,
+.ci-main-menu-section StButton.ci-pin-btn,
+.ci-tag-label {
+    color: $TEXT_COLOR !important;
+}
+$GLOBAL_END
+EOF
+}
+
+patch_extensions() {
+    local helper="$REPO_DIR/font-color/bin/patch_shell_theme.py"
+    local css
+    # Remap every writable enabled extension stylesheet (Blur My Shell,
+    # dash-to-dock, local extensions...). System-owned extensions such as
+    # clipboard-indicator are handled by the override block below.
+    for css in "$HOME"/.local/share/gnome-shell/extensions/*/stylesheet.css; do
+        [ -f "$css" ] || continue
+        backup_once "$css"
+        cp -a "$css.bak-fontcolor" "$css"
+        python3 "$helper" "$css" "$TEXT_COLOR"
+    done
+    # BMS is enabled after clipboard-indicator and dash-to-dock, so appending
+    # our global rules at the end of its stylesheet overrides their labels.
+    [ -f "$BMS_CSS" ] || { warn "Blur My Shell stylesheet not found: $BMS_CSS"; return 0; }
+    # Place our global block BEFORE fix-overview-blur.sh's Quick Settings block
+    # so repeated runs of either script stay idempotent.
+    local qs_begin="/* >>> nebula-quick-settings-white >>> */"
+    local globals tmp
+    globals=$(mktemp)
+    tmp=$(mktemp)
+    { printf '\n'; print_global_shell_rules; printf '\n'; } > "$globals"
+    if grep -qF "$qs_begin" "$BMS_CSS"; then
+        awk -v mark="$qs_begin" -v block="$globals" '
+            $0 == mark && !done {
+                while ((getline line < block) > 0) print line
+                done = 1
+            }
+            { print }
+        ' "$BMS_CSS" > "$tmp"
+        cp "$tmp" "$BMS_CSS"
+    else
+        cat "$globals" >> "$BMS_CSS"
+    fi
+    rm -f "$globals" "$tmp"
+    log "shell extension text override -> $TEXT_COLOR"
 }
 
 revert_gtk() {
@@ -274,6 +362,18 @@ revert_shell() {
         perl -0pi -e "s/^\Q$SHELL_MARK\E\n?//m" "$SHELL_CSS"
         warn "no shell theme backup found; only the marker was removed"
     fi
+
+    local css bak
+    for css in "$HOME"/.local/share/gnome-shell/extensions/*/stylesheet.css; do
+        bak="$css.bak-fontcolor"
+        [ -f "$css" ] || continue
+        if [ -e "$bak" ]; then
+            mv -f "$bak" "$css"
+            log "restored extension stylesheet: $css"
+        else
+            remove_marker_block "$css" "$GLOBAL_BEGIN" "$GLOBAL_END"
+        fi
+    done
 }
 
 revert_kitty() {
@@ -340,6 +440,7 @@ require_color
 patch_matugen_templates
 apply_gtk_current
 patch_shell
+patch_extensions
 patch_kitty
 install_ptyxis_palette
 
@@ -347,3 +448,4 @@ log "done: default text colour is $TEXT_COLOR"
 if [ "${1:-}" != "--no-gdm" ]; then
     log "GDM login text: sudo $0 --gdm"
 fi
+log "restart open GTK apps if their text colour does not refresh immediately"
