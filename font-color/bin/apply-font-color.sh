@@ -296,7 +296,10 @@ patch_extensions() {
     for css in "$HOME"/.local/share/gnome-shell/extensions/*/stylesheet.css; do
         [ -f "$css" ] || continue
         backup_once "$css"
-        cp -a "$css.bak-fontcolor" "$css"
+        if ! grep -qiF "$TEXT_COLOR" "$css"; then
+            # Colour changed: start from the pristine pre-font-colour file.
+            cp -a "$css.bak-fontcolor" "$css"
+        fi
         python3 "$helper" "$css" "$TEXT_COLOR"
     done
     # BMS is enabled after clipboard-indicator and dash-to-dock, so appending
@@ -306,6 +309,7 @@ patch_extensions() {
     # so repeated runs of either script stay idempotent.
     local qs_begin="/* >>> nebula-quick-settings-white >>> */"
     local globals tmp
+    remove_marker_block "$BMS_CSS" "$GLOBAL_BEGIN" "$GLOBAL_END"
     globals=$(mktemp)
     tmp=$(mktemp)
     { printf '\n'; print_global_shell_rules; printf '\n'; } > "$globals"
