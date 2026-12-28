@@ -231,19 +231,32 @@ qs_text_css() { # apply | remove
    ${QS_INACTIVE_FG} text; enabled (:checked) tiles get a solid ${QS_ACTIVE_BG}
    fill, a bright blue border and full ${QS_TEXT_COLOR} text. */
 .bms-popup-background-light .quick-settings .quick-toggle,
-.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button,
-.bms-popup-background-light .quick-settings .icon-button,
-.bms-popup-background-light .quick-settings-system-item .button,
-.bms-popup-background-light .quick-settings-system-item .icon-button,
-.bms-popup-background-light .quick-settings-system-item .power-item {
+.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button {
     color: ${QS_INACTIVE_FG} !important;
     background-color: ${QS_INACTIVE_BG} !important;
     border-color: rgba(135, 185, 251, 0.10);
 }
+/* Action buttons (power off/lock/screenshot/settings, slider icons/menu
+   arrows, battery pill) are always actionable, so use the same solid navy
+   fill as enabled tiles for a consistent, readable look. */
+.bms-popup-background-light .quick-settings .icon-button,
+.bms-popup-background-light .quick-settings-system-item .button,
+.bms-popup-background-light .quick-settings-system-item .icon-button,
+.bms-popup-background-light .quick-settings-system-item .power-item,
+.bms-popup-background-light .quick-slider .icon-button,
+.bms-popup-background-light .quick-slider .message-expand-button,
+.bms-popup-background-light .quick-slider .message-close-button {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.35);
+}
 .bms-popup-background-light .quick-settings .quick-toggle:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:focus,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:hover,
-.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus,
+.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(24, 36, 56, 0.58) !important;
+}
 .bms-popup-background-light .quick-settings .icon-button:hover,
 .bms-popup-background-light .quick-settings .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .button:hover,
@@ -251,17 +264,24 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings-system-item .icon-button:hover,
 .bms-popup-background-light .quick-settings-system-item .icon-button:focus,
 .bms-popup-background-light .quick-settings-system-item .power-item:hover,
-.bms-popup-background-light .quick-settings-system-item .power-item:focus {
+.bms-popup-background-light .quick-settings-system-item .power-item:focus,
+.bms-popup-background-light .quick-slider .icon-button:hover,
+.bms-popup-background-light .quick-slider .icon-button:focus {
     color: ${QS_TEXT_COLOR} !important;
-    background-color: rgba(24, 36, 56, 0.58) !important;
+    background-color: st-lighten(${QS_ACTIVE_BG}, 8%) !important;
+    border-color: rgba(135, 185, 251, 0.55);
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
-.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active,
+.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active {
+    background-color: rgba(30, 44, 68, 0.66) !important;
+}
 .bms-popup-background-light .quick-settings .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .button:active,
 .bms-popup-background-light .quick-settings-system-item .icon-button:active,
-.bms-popup-background-light .quick-settings-system-item .power-item:active {
-    background-color: rgba(30, 44, 68, 0.66) !important;
+.bms-popup-background-light .quick-settings-system-item .power-item:active,
+.bms-popup-background-light .quick-slider .icon-button:active {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: st-darken(${QS_ACTIVE_BG}, 4%) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {
