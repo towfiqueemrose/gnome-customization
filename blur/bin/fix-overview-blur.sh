@@ -224,6 +224,25 @@ qs_text_css() { # apply | remove
         !skip { print }
     ' "$css" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > "$tmp"
     if [ "$action" = "apply" ]; then
+        # Calendar "today" gets an accent-filled circle in both the base theme
+        # and Blur My Shell's light/dark popup styles, with separate rules for
+        # hover/focus/active/selected/checked states. Generate the full set so
+        # none of those states falls back to the old purple/pink accent.
+        local today_states=(
+            "" ":hover" ":focus" ":focus:hover" ":active" ":active:hover"
+            ":active:focus" ":selected" ":selected:hover" ":selected:focus"
+            ":checked" ":checked:hover" ":checked:active" ":checked:focus"
+            ":insensitive"
+        )
+        local pfx state today_selectors=""
+        for pfx in "" ".bms-popup-background-light " ".bms-popup-background-dark " \
+                   ".bms-popup-surface-light " ".bms-popup-surface-dark "; do
+            for state in "${today_states[@]}"; do
+                today_selectors+="${pfx}.calendar .calendar-day.calendar-today${state},"$'\n'
+            done
+        done
+        TODAY_SELECTORS="${today_selectors%,$'\n'}"
+        TODAY_SELECTORS="${TODAY_SELECTORS%,}"
         cat >> "$tmp" <<CSS
 
 /* >>> nebula-quick-settings-white >>> */
@@ -592,6 +611,163 @@ qs_text_css() { # apply | remove
 .bms-popup-surface-light .popup-menu-content .popup-separator-menu-item .popup-separator-menu-item-separator,
 .bms-popup-surface-dark .popup-menu-content .popup-separator-menu-item .popup-separator-menu-item-separator {
     background-color: rgba(135, 185, 251, 0.28) !important;
+}
+
+/* Power Off / Restart / Log Out confirmation dialogs: give the modal the same
+   solid ${QS_ACTIVE_BG} fill, blue border and ${QS_TEXT_COLOR} labels/buttons
+   as the Power Off submenu. Semantic battery warnings keep their amber hue. */
+.modal-dialog,
+.modal-dialog.end-session-dialog,
+.bms-popup-background-light .modal-dialog,
+.bms-popup-background-dark .modal-dialog,
+.bms-popup-surface-light .modal-dialog,
+.bms-popup-surface-dark .modal-dialog {
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.55) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.modal-dialog .message-dialog-title,
+.modal-dialog .message-dialog-description,
+.modal-dialog .dialog-list-title,
+.modal-dialog .dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-title,
+.modal-dialog .dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-description,
+.modal-dialog .dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-title-description,
+.end-session-dialog .dialog-list-title,
+.bms-popup-background-light .modal-dialog .message-dialog-title,
+.bms-popup-background-light .modal-dialog .message-dialog-description,
+.bms-popup-background-light .end-session-dialog .dialog-list-title,
+.bms-popup-background-dark .modal-dialog .message-dialog-title,
+.bms-popup-background-dark .modal-dialog .message-dialog-description,
+.bms-popup-background-dark .end-session-dialog .dialog-list-title,
+.bms-popup-surface-light .modal-dialog .message-dialog-title,
+.bms-popup-surface-light .modal-dialog .message-dialog-description,
+.bms-popup-surface-light .end-session-dialog .dialog-list-title,
+.bms-popup-surface-dark .modal-dialog .message-dialog-title,
+.bms-popup-surface-dark .modal-dialog .message-dialog-description,
+.bms-popup-surface-dark .end-session-dialog .dialog-list-title {
+    color: ${QS_TEXT_COLOR} !important;
+}
+.end-session-dialog .dialog-list-title,
+.bms-popup-background-light .end-session-dialog .dialog-list-title,
+.bms-popup-background-dark .end-session-dialog .dialog-list-title,
+.bms-popup-surface-light .end-session-dialog .dialog-list-title,
+.bms-popup-surface-dark .end-session-dialog .dialog-list-title {
+    background-color: rgba(135, 185, 251, 0.08) !important;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.bms-popup-background-light .modal-dialog .button,
+.bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.bms-popup-background-dark .modal-dialog .button,
+.bms-popup-background-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.bms-popup-surface-light .modal-dialog .button,
+.bms-popup-surface-light .modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.bms-popup-surface-dark .modal-dialog .button,
+.bms-popup-surface-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.35) !important;
+    box-shadow: none !important;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:selected,
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:checked,
+.bms-popup-background-light .modal-dialog .button:hover,
+.bms-popup-background-light .modal-dialog .button:focus,
+.bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-background-dark .modal-dialog .button:hover,
+.bms-popup-background-dark .modal-dialog .button:focus,
+.bms-popup-background-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.bms-popup-background-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-surface-light .modal-dialog .button:hover,
+.bms-popup-surface-light .modal-dialog .button:focus,
+.bms-popup-surface-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.bms-popup-surface-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-surface-dark .modal-dialog .button:hover,
+.bms-popup-surface-dark .modal-dialog .button:focus,
+.bms-popup-surface-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.bms-popup-surface-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(38, 58, 88, 0.95) !important;
+    border-color: rgba(135, 185, 251, 0.55) !important;
+    box-shadow: none !important;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-background-light .modal-dialog .button:focus,
+.bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-background-dark .modal-dialog .button:focus,
+.bms-popup-background-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-surface-light .modal-dialog .button:focus,
+.bms-popup-surface-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.bms-popup-surface-dark .modal-dialog .button:focus,
+.bms-popup-surface-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:focus {
+    box-shadow: inset 0 0 0 2px rgba(135, 185, 251, 0.55) !important;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.bms-popup-background-light .modal-dialog .button:active,
+.bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.bms-popup-background-dark .modal-dialog .button:active,
+.bms-popup-background-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.bms-popup-surface-light .modal-dialog .button:active,
+.bms-popup-surface-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.bms-popup-surface-dark .modal-dialog .button:active,
+.bms-popup-surface-dark .modal-dialog .modal-dialog-button-box .modal-dialog-button:active {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(48, 74, 112, 0.95) !important;
+    border-color: rgba(135, 185, 251, 0.65) !important;
+    box-shadow: none !important;
+}
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:insensitive,
+.bms-popup-background-light .modal-dialog .button:insensitive,
+.bms-popup-background-light .modal-dialog .modal-dialog-button-box .modal-dialog-button:insensitive {
+    color: ${QS_INACTIVE_FG} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.10) !important;
+}
+
+/* Calendar today: use the ${QS_TEXT_COLOR} text colour as the date circle's
+   background, with deep navy digits so the date stays legible. */
+${TODAY_SELECTORS} {
+    color: ${QS_ACTIVE_BG} !important;
+    background-color: ${QS_TEXT_COLOR} !important;
+}
+.calendar .calendar-day.calendar-today:focus,
+.calendar .calendar-day.calendar-today:selected:focus,
+.calendar .calendar-day.calendar-today:checked:focus,
+.bms-popup-background-light .calendar .calendar-day.calendar-today:focus,
+.bms-popup-background-light .calendar .calendar-day.calendar-today:selected:focus,
+.bms-popup-background-light .calendar .calendar-day.calendar-today:checked:focus,
+.bms-popup-background-dark .calendar .calendar-day.calendar-today:focus,
+.bms-popup-background-dark .calendar .calendar-day.calendar-today:selected:focus,
+.bms-popup-background-dark .calendar .calendar-day.calendar-today:checked:focus,
+.bms-popup-surface-light .calendar .calendar-day.calendar-today:focus,
+.bms-popup-surface-light .calendar .calendar-day.calendar-today:selected:focus,
+.bms-popup-surface-light .calendar .calendar-day.calendar-today:checked:focus,
+.bms-popup-surface-dark .calendar .calendar-day.calendar-today:focus,
+.bms-popup-surface-dark .calendar .calendar-day.calendar-today:selected:focus,
+.bms-popup-surface-dark .calendar .calendar-day.calendar-today:checked:focus {
+    box-shadow: inset 0 0 0 2px rgba(20, 38, 62, 0.45) !important;
+}
+
+/* Volume / brightness slider bars: replace the accent (pink/purple) fill with
+   the ${QS_TEXT_COLOR} text colour; keep the red overdrive colour intact. */
+.slider,
+.slider:hover,
+.slider:focus,
+.bms-popup-background-light .slider,
+.bms-popup-background-dark .slider,
+.bms-popup-surface-light .slider,
+.bms-popup-surface-dark .slider,
+.osd-window .level,
+.bms-popup-background-light .osd-window .level,
+.bms-popup-background-dark .osd-window .level,
+.bms-popup-surface-light .osd-window .level,
+.bms-popup-surface-dark .osd-window .level {
+    color: ${QS_TEXT_COLOR} !important;
+    -barlevel-background-color: rgba(135, 185, 251, 0.18) !important;
+    -barlevel-active-background-color: ${QS_TEXT_COLOR} !important;
 }
 /* <<< nebula-quick-settings-white <<< */
 CSS
