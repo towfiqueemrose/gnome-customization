@@ -304,6 +304,16 @@ qs_text_css() { # apply | remove
     border-color: rgba(135, 185, 251, 0.7);
 }
 
+/* Give every Quick Settings section the same breathing room as the power-off
+   row: a uniform margin around the system row, tiles and sliders. Apply it to
+   grid children only, so toggles with a menu don't get a nested double margin. */
+.bms-popup-background-light .quick-settings-system-item,
+.bms-popup-background-light .quick-settings .quick-slider,
+.bms-popup-background-light .quick-settings-grid > .quick-toggle,
+.bms-popup-background-light .quick-settings-grid > .quick-toggle-has-menu {
+    margin: 4px !important;
+}
+
 /* Notification cards: style-popup=0 makes them white-translucent, which hides
    the light-blue text. Give every notification a dark translucent navy card
    with a soft blue edge so it stands out over the glass popup and wallpaper. */
