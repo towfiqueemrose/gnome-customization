@@ -497,6 +497,102 @@ qs_text_css() { # apply | remove
 .bms-popup-surface-light .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
     background-color: rgba(135, 185, 251, 0.28) !important;
 }
+
+/* Top-bar popups (clipboard indicator, language/input-source switch, status
+   menus): match the Power Off submenu's solid navy fill, blue edge and
+   ${QS_TEXT_COLOR} labels/hover states. */
+.bms-popup-background-light .popup-menu-content,
+.bms-popup-background-light .popup-menu-content.bms-popup-blurred,
+.bms-popup-background-light .popup-menu-content.bms-popup-blur-parent,
+.bms-popup-background-light .popup-sub-menu,
+.bms-popup-background-dark .popup-menu-content,
+.bms-popup-background-dark .popup-menu-content.bms-popup-blurred,
+.bms-popup-background-dark .popup-menu-content.bms-popup-blur-parent,
+.bms-popup-background-dark .popup-sub-menu,
+.bms-popup-surface-light .popup-menu-content,
+.bms-popup-surface-light .popup-menu-content.bms-popup-blurred,
+.bms-popup-surface-light .popup-menu-content.bms-popup-blur-parent,
+.bms-popup-surface-light .popup-sub-menu,
+.bms-popup-surface-dark .popup-menu-content,
+.bms-popup-surface-dark .popup-menu-content.bms-popup-blurred,
+.bms-popup-surface-dark .popup-menu-content.bms-popup-blur-parent,
+.bms-popup-surface-dark .popup-sub-menu {
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.55) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .popup-menu-content .popup-menu-item,
+.bms-popup-background-light .popup-menu-content .popup-menu-item StLabel,
+.bms-popup-background-light .popup-menu-content .popup-menu-section,
+.bms-popup-background-light .popup-menu-content .clipboard-indicator-empty-state,
+.bms-popup-background-light .popup-menu-content .clipboard-indicator-empty-state StLabel,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item StLabel,
+.bms-popup-background-dark .popup-menu-content .popup-menu-section,
+.bms-popup-background-dark .popup-menu-content .clipboard-indicator-empty-state,
+.bms-popup-background-dark .popup-menu-content .clipboard-indicator-empty-state StLabel,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item StLabel,
+.bms-popup-surface-light .popup-menu-content .popup-menu-section,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item StLabel,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-section {
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .popup-menu-content .popup-menu-item:hover,
+.bms-popup-background-light .popup-menu-content .popup-menu-item:focus,
+.bms-popup-background-light .popup-menu-content .popup-menu-item:selected,
+.bms-popup-background-light .popup-menu-content .popup-menu-item:checked,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item:hover,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item:focus,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item:selected,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item:checked,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item:hover,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item:focus,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item:selected,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item:checked,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item:hover,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item:focus,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item:selected,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item:checked {
+    background-color: rgba(38, 58, 88, 0.95) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .popup-menu-content .popup-menu-item:active,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item:active,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item:active,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item:active {
+    background-color: rgba(48, 74, 112, 0.95) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .popup-menu-content .popup-menu-item:insensitive,
+.bms-popup-background-dark .popup-menu-content .popup-menu-item:insensitive,
+.bms-popup-surface-light .popup-menu-content .popup-menu-item:insensitive,
+.bms-popup-surface-dark .popup-menu-content .popup-menu-item:insensitive {
+    color: ${QS_INACTIVE_FG} !important;
+    background-color: transparent !important;
+}
+.bms-popup-background-light .popup-menu-content StEntry,
+.bms-popup-background-dark .popup-menu-content StEntry,
+.bms-popup-surface-light .popup-menu-content StEntry,
+.bms-popup-surface-dark .popup-menu-content StEntry {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(14, 26, 44, 0.65) !important;
+    border-color: rgba(135, 185, 251, 0.35) !important;
+}
+.bms-popup-background-light .popup-menu-content .popup-separator-menu-item,
+.bms-popup-background-dark .popup-menu-content .popup-separator-menu-item,
+.bms-popup-surface-light .popup-menu-content .popup-separator-menu-item,
+.bms-popup-surface-dark .popup-menu-content .popup-separator-menu-item {
+    background-color: transparent !important;
+}
+.bms-popup-background-light .popup-menu-content .popup-separator-menu-item .popup-separator-menu-item-separator,
+.bms-popup-background-dark .popup-menu-content .popup-separator-menu-item .popup-separator-menu-item-separator,
+.bms-popup-surface-light .popup-menu-content .popup-separator-menu-item .popup-separator-menu-item-separator,
+.bms-popup-surface-dark .popup-menu-content .popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: rgba(135, 185, 251, 0.28) !important;
+}
 /* <<< nebula-quick-settings-white <<< */
 CSS
     fi
