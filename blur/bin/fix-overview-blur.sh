@@ -47,12 +47,14 @@ APPS_BLUR_RADIUS=18
 
 # Marker block appended to Blur My Shell's stylesheet to make Quick Settings
 # tile labels/icons blue (#87b9fb) on dark translucent pills, overriding
-# BMS's style-popup=0 dark text. Disabled tiles stay faded/translucent while
-# enabled tiles get a solid navy fill and a bright blue edge so the two states
-# are easy to tell apart.
+# BMS's style-popup=0 dark text. Disabled tiles use the same deep navy fill
+# as enabled tiles (with dimmed text and a subtle border) and deepen further
+# on hover, so the wallpaper never washes them out.
 QS_TEXT_COLOR="${QS_TEXT_COLOR:-#87b9fb}"
 QS_ACTIVE_BG="${QS_ACTIVE_BG:-#14263E}"
-QS_INACTIVE_BG="${QS_INACTIVE_BG:-rgba(14, 22, 36, 0.35)}"
+QS_INACTIVE_BG="${QS_INACTIVE_BG:-#14263E}"
+QS_INACTIVE_HOVER_BG="${QS_INACTIVE_HOVER_BG:-#102035}"
+QS_INACTIVE_ACTIVE_BG="${QS_INACTIVE_ACTIVE_BG:-#0C1A2C}"
 QS_INACTIVE_FG="${QS_INACTIVE_FG:-rgba(135, 185, 251, 0.62)}"
 QS_CSS_BEGIN="/* >>> nebula-quick-settings-white >>> */"
 QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
@@ -227,9 +229,11 @@ qs_text_css() { # apply | remove
 /* >>> nebula-quick-settings-white >>> */
 /* Blur My Shell style-popup=0 ("light translucent controls") sets dark text
    on Quick Settings tiles, which is illegible over the dark glass popup.
-   Disabled tiles get a faded translucent ${QS_INACTIVE_BG} pill with dimmed
-   ${QS_INACTIVE_FG} text; enabled (:checked) tiles get a solid ${QS_ACTIVE_BG}
-   fill, a bright blue border and full ${QS_TEXT_COLOR} text. */
+   Disabled tiles get the deep ${QS_INACTIVE_BG} fill with dimmed
+   ${QS_INACTIVE_FG} text and a subtle border (deepening to
+   ${QS_INACTIVE_HOVER_BG} on hover); enabled (:checked) tiles get the same
+   ${QS_ACTIVE_BG} fill with a bright blue border and full ${QS_TEXT_COLOR}
+   text. */
 .bms-popup-background-light .quick-settings .quick-toggle,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button {
     color: ${QS_INACTIVE_FG} !important;
@@ -255,7 +259,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:hover,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus {
     color: ${QS_TEXT_COLOR} !important;
-    background-color: rgba(24, 36, 56, 0.58) !important;
+    background-color: ${QS_INACTIVE_HOVER_BG} !important;
 }
 .bms-popup-background-light .quick-settings .icon-button:hover,
 .bms-popup-background-light .quick-settings .icon-button:focus,
@@ -273,7 +277,7 @@ qs_text_css() { # apply | remove
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active {
-    background-color: rgba(30, 44, 68, 0.66) !important;
+    background-color: ${QS_INACTIVE_ACTIVE_BG} !important;
 }
 .bms-popup-background-light .quick-settings .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .button:active,
