@@ -417,6 +417,62 @@ qs_text_css() { # apply | remove
 .weather-button .weather-box .weather-grid .weather-forecast-temp {
     color: ${QS_TEXT_COLOR} !important;
 }
+
+/* Power Off / Quick Settings submenus (Power Off, Wi-Fi, Bluetooth, ...):
+   BMS style-popup=0 makes these bright translucent white, so the light-blue
+   items wash out. Match the enabled tile look instead: solid navy fill, a
+   blue edge and full ${QS_TEXT_COLOR} labels/hover states. */
+.bms-popup-background-light .quick-toggle-menu,
+.bms-popup-surface-light .quick-toggle-menu,
+.bms-popup-background-light .quick-toggle-menu.bms-popup-blurred,
+.bms-popup-surface-light .quick-toggle-menu.bms-popup-blurred {
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.55) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .quick-toggle-menu .header .title,
+.bms-popup-background-light .quick-toggle-menu .header .subtitle,
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item,
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item StLabel,
+.bms-popup-surface-light .quick-toggle-menu .header .title,
+.bms-popup-surface-light .quick-toggle-menu .header .subtitle,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item StLabel {
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .quick-toggle-menu .header .icon,
+.bms-popup-surface-light .quick-toggle-menu .header .icon {
+    background-color: rgba(135, 185, 251, 0.16) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item:hover,
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item:focus,
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item:selected,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item:hover,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item:focus,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item:selected {
+    background-color: rgba(38, 58, 88, 0.95) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item:active,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item:active {
+    background-color: rgba(48, 74, 112, 0.95) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.bms-popup-background-light .quick-toggle-menu .popup-menu-item:insensitive,
+.bms-popup-surface-light .quick-toggle-menu .popup-menu-item:insensitive {
+    color: ${QS_INACTIVE_FG} !important;
+    background-color: transparent !important;
+}
+.bms-popup-background-light .quick-toggle-menu .popup-separator-menu-item,
+.bms-popup-surface-light .quick-toggle-menu .popup-separator-menu-item {
+    background-color: transparent !important;
+}
+.bms-popup-background-light .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator,
+.bms-popup-surface-light .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: rgba(135, 185, 251, 0.28) !important;
+}
 /* <<< nebula-quick-settings-white <<< */
 CSS
     fi
