@@ -35,6 +35,7 @@ gnome-customization/
 ├── font-color/
 │   ├── bin/
 │   │   ├── apply-font-color.sh    # GTK + Shell + kitty/Ptyxis (apply/--revert/--gdm)
+│   │   ├── fix-battery-icons.sh   # dynamic battery icons (charge level + charging bolt)
 │   │   └── patch_shell_theme.py   # remaps only `color:` rules in the shell theme
 │   └── ptyxis/
 │       └── nebula-purple.palette  # foreground-colour palette for Ptyxis
@@ -193,6 +194,10 @@ TEXT_COLOR='#5B8FD9' ~/.local/bin/apply-font-color.sh
 # GDM login screen (needs root, run after set-gdm-blur.sh)
 sudo ~/.local/bin/apply-font-color.sh --gdm
 sudo ~/.local/bin/apply-font-color.sh --revert-gdm
+
+# battery icon (dynamic level + charging bolt; --revert restores originals)
+~/.local/bin/fix-battery-icons.sh
+~/.local/bin/fix-battery-icons.sh --revert
 ```
 
 What it touches:
@@ -212,6 +217,15 @@ Deliberately **not** changed:
 - `error` / `destructive` red, `success` green, warning amber (`#cd9309`)
 - the privacy indicator (`#ff7800`)
 - background, border and shadow colours (only `color:` foregrounds are remapped, and `text-shadow` is set to `none`)
+
+### Battery icon
+
+GNOME Shell picks `battery-level-<10% step>[-charging|-plugged-in]-symbolic`
+(or `battery-level-100-charged-symbolic` when full/charging at 100%) from
+UPower. `fix-battery-icons.sh` replaces the `Futuristic-Glass` battery SVGs
+with Adwaita-shaped compound paths that survive Shell's symbolic recolor,
+with the charge-level bar dimmed (`opacity 0.45`) and the frame / bolt / plug
+bright `#87b9fb`. Originals are kept as `*.bak-battery` for `--revert`.
 
 Persistence:
 
