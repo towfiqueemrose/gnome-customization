@@ -254,7 +254,7 @@ Visual checklist:
 - panel clock, overview labels, Quick Settings, notifications → blue
 - new kitty / Ptyxis window → blue default text
 - error / success / warning text → still red / green / amber
-- lock screen (`Super+L`) → blue text on the blurred wallpaper
+- lock screen (`Super+L`) → deep navy/blue backdrop, clock, user label, password field, buttons and notifications
 - GDM login screen → blue login text
 
 Command-line check:

@@ -56,6 +56,9 @@ QS_INACTIVE_BG="${QS_INACTIVE_BG:-#14263E}"
 QS_INACTIVE_HOVER_BG="${QS_INACTIVE_HOVER_BG:-#102035}"
 QS_INACTIVE_ACTIVE_BG="${QS_INACTIVE_ACTIVE_BG:-#0C1A2C}"
 QS_INACTIVE_FG="${QS_INACTIVE_FG:-rgba(135, 185, 251, 0.62)}"
+# Lock-screen backdrop: deep navy tinted over the blurred wallpaper so the
+# light-blue clock, entry text and buttons stay legible.
+LOCK_BG_COLOR="${LOCK_BG_COLOR:-rgba(18, 28, 46, 0.9)}"
 QS_CSS_BEGIN="/* >>> nebula-quick-settings-white >>> */"
 QS_CSS_END="/* <<< nebula-quick-settings-white <<< */"
 
@@ -243,6 +246,62 @@ qs_text_css() { # apply | remove
         done
         TODAY_SELECTORS="${today_selectors%,$'\n'}"
         TODAY_SELECTORS="${TODAY_SELECTORS%,}"
+
+        # Lock-screen / login-dialog buttons and list items. The doubled
+        # .unlock-dialog / .login-dialog class raises specificity above the
+        # Nebula-Glass lock-screen override, which is loaded afterwards in
+        # unlock-dialog mode via nebula-lock-theme's unlock-dialog.css symlink.
+        local lock_button_selectors=(
+            ".unlock-dialog.unlock-dialog .login-button"
+            ".unlock-dialog.unlock-dialog .web-login-prompt-button"
+            ".login-dialog.login-dialog .login-button"
+            ".login-dialog.login-dialog .web-login-prompt-button"
+            ".unlock-dialog.unlock-dialog .button"
+            ".unlock-dialog.unlock-dialog .icon-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button.next-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button.a11y-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button.cancel-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button.switch-user-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button.login-dialog-auth-menu-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button.login-dialog-session-list-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-button"
+            ".login-dialog.login-dialog .login-dialog-button.next-button"
+            ".login-dialog.login-dialog .login-dialog-button.a11y-button"
+            ".login-dialog.login-dialog .login-dialog-button.cancel-button"
+            ".login-dialog.login-dialog .login-dialog-button.switch-user-button"
+            ".login-dialog.login-dialog .login-dialog-button.login-dialog-auth-menu-button"
+            ".login-dialog.login-dialog .login-dialog-button.login-dialog-session-list-button"
+            ".login-dialog.login-dialog .login-dialog-button"
+            ".unlock-dialog.unlock-dialog .login-dialog-auth-list-item"
+            ".unlock-dialog.unlock-dialog .login-dialog-auth-list-title"
+            ".login-dialog.login-dialog .login-dialog-auth-list-item"
+            ".login-dialog.login-dialog .login-dialog-auth-list-title"
+            ".login-dialog-not-listed-button"
+            ".unlock-dialog-notifications-container .message StButton"
+            ".unlock-dialog-notifications-container .unlock-dialog-notification-source StButton"
+            ".unlock-dialog-notification-count-text"
+            ".unlock-dialog .message .message-header .message-expand-button"
+            ".unlock-dialog .message .message-header .message-close-button"
+            ".unlock-dialog .message-notification-group .message-collapse-button"
+            ".unlock-dialog .calendar .calendar-month-header .pager-button"
+        )
+        local sel out
+        lock_sel() {
+            local suffix="$1" item
+            out=""
+            for item in "${lock_button_selectors[@]}"; do
+                out+="${item}${suffix},"$'\n'
+            done
+            out="${out%,$'\n'}"
+            printf '%s' "${out%,}"
+        }
+        LOCK_BUTTONS="$(lock_sel '')"
+        LOCK_BUTTONS_HOVER="$(lock_sel ':hover')"
+        LOCK_BUTTONS_FOCUS="$(lock_sel ':focus')"
+        LOCK_BUTTONS_SELECTED="$(lock_sel ':selected')"
+        LOCK_BUTTONS_CHECKED="$(lock_sel ':checked')"
+        LOCK_BUTTONS_ACTIVE="$(lock_sel ':active')"
+        LOCK_BUTTONS_INSENSITIVE="$(lock_sel ':insensitive')"
         cat >> "$tmp" <<CSS
 
 /* >>> nebula-quick-settings-white >>> */
@@ -768,6 +827,177 @@ ${TODAY_SELECTORS} {
     color: ${QS_TEXT_COLOR} !important;
     -barlevel-background-color: rgba(135, 185, 251, 0.18) !important;
     -barlevel-active-background-color: ${QS_TEXT_COLOR} !important;
+}
+
+/* Lock screen (unlock dialog): apply the same navy/${QS_TEXT_COLOR} pattern
+   to the backdrop, clock, avatar, password entry, buttons and notification
+   cards. Nebula-Glass's own lock-screen override uses a cyan-violet gradient
+   on the login button, cyan focus/caret highlights and white-translucent
+   controls, so reset all of those here. */
+#lockDialogGroup {
+    background-color: ${LOCK_BG_COLOR} !important;
+}
+#panel.unlock-screen {
+    background-color: ${QS_ACTIVE_BG} !important;
+    box-shadow: inset 0 -1px 0 rgba(135, 185, 251, 0.28) !important;
+}
+#panel.unlock-screen .panel-button,
+#panel.unlock-screen StLabel {
+    color: ${QS_TEXT_COLOR} !important;
+    text-shadow: none !important;
+}
+
+/* Clock, date and "Click or press a key" hint pill */
+.unlock-dialog-clock,
+.unlock-dialog-clock .unlock-dialog-clock-time,
+.unlock-dialog-clock .unlock-dialog-clock-date,
+.unlock-dialog-clock .unlock-dialog-clock-hint {
+    color: ${QS_TEXT_COLOR} !important;
+    text-shadow: none !important;
+}
+.unlock-dialog-clock .unlock-dialog-clock-hint {
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.35) !important;
+    box-shadow: none !important;
+}
+
+/* Avatar and user name */
+.unlock-dialog.unlock-dialog .user-widget .user-icon,
+.login-dialog.login-dialog .user-widget .user-icon {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.55) !important;
+    box-shadow: inset 0 0 0 1px rgba(135, 185, 251, 0.10) !important;
+}
+.unlock-dialog.unlock-dialog .user-widget .user-widget-label,
+.login-dialog.login-dialog .user-widget .user-widget-label {
+    color: ${QS_TEXT_COLOR} !important;
+    text-shadow: none !important;
+}
+
+/* Password / prompt entry: solid navy with a blue edge and blue caret */
+.unlock-dialog.unlock-dialog .login-dialog-prompt-entry,
+.login-dialog.login-dialog .login-dialog-prompt-entry,
+.unlock-dialog.unlock-dialog StEntry {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border: 1px solid rgba(135, 185, 251, 0.45) !important;
+    caret-color: ${QS_TEXT_COLOR} !important;
+    selection-background-color: ${QS_TEXT_COLOR} !important;
+    selected-color: ${QS_ACTIVE_BG} !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+.unlock-dialog.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.login-dialog.login-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.unlock-dialog.unlock-dialog StEntry StLabel.hint-text {
+    color: ${QS_INACTIVE_FG} !important;
+}
+.unlock-dialog.unlock-dialog .login-dialog-prompt-entry:hover,
+.login-dialog.login-dialog .login-dialog-prompt-entry:hover,
+.unlock-dialog.unlock-dialog StEntry:hover {
+    background-color: rgba(38, 58, 88, 0.95) !important;
+    border-color: rgba(135, 185, 251, 0.55) !important;
+}
+.unlock-dialog.unlock-dialog .login-dialog-prompt-entry:focus,
+.login-dialog.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog.unlock-dialog StEntry:focus {
+    background-color: ${QS_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.8) !important;
+    box-shadow: inset 0 0 0 1px rgba(135, 185, 251, 0.4) !important;
+}
+.unlock-dialog.unlock-dialog .login-dialog-prompt-entry:insensitive,
+.login-dialog.login-dialog .login-dialog-prompt-entry:insensitive {
+    color: ${QS_INACTIVE_FG} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.12) !important;
+}
+
+/* Unlock / login / auth / notification buttons: solid ${QS_ACTIVE_BG},
+   blue border and ${QS_TEXT_COLOR} label, with no gradient or violet glow. */
+${LOCK_BUTTONS} {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    background-gradient-direction: none !important;
+    background-gradient-start: transparent !important;
+    background-gradient-end: transparent !important;
+    border: 1px solid rgba(135, 185, 251, 0.4) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+${LOCK_BUTTONS_HOVER},
+${LOCK_BUTTONS_FOCUS},
+${LOCK_BUTTONS_SELECTED},
+${LOCK_BUTTONS_CHECKED} {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(38, 58, 88, 0.95) !important;
+    border-color: rgba(135, 185, 251, 0.6) !important;
+    box-shadow: none !important;
+}
+${LOCK_BUTTONS_FOCUS} {
+    box-shadow: inset 0 0 0 2px rgba(135, 185, 251, 0.55) !important;
+}
+${LOCK_BUTTONS_ACTIVE} {
+    color: ${QS_TEXT_COLOR} !important;
+    background-color: rgba(48, 74, 112, 0.95) !important;
+    border-color: rgba(135, 185, 251, 0.7) !important;
+    box-shadow: none !important;
+}
+${LOCK_BUTTONS_INSENSITIVE} {
+    color: ${QS_INACTIVE_FG} !important;
+    background-color: ${QS_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.10) !important;
+    box-shadow: none !important;
+}
+
+/* Switches and check boxes on the lock screen */
+.unlock-dialog .toggle-switch {
+    background: rgba(135, 185, 251, 0.18) !important;
+    border: 1px solid rgba(135, 185, 251, 0.35) !important;
+}
+.unlock-dialog .toggle-switch:checked {
+    background: ${QS_TEXT_COLOR} !important;
+    color: ${QS_ACTIVE_BG} !important;
+}
+.unlock-dialog .toggle-switch .handle {
+    background: ${QS_TEXT_COLOR} !important;
+}
+.unlock-dialog .toggle-switch:checked .handle {
+    background: ${QS_ACTIVE_BG} !important;
+}
+.unlock-dialog .check-box StIcon {
+    border: 2px solid rgba(135, 185, 251, 0.35) !important;
+}
+.unlock-dialog .check-box:checked StIcon {
+    background-color: ${QS_TEXT_COLOR} !important;
+    color: ${QS_ACTIVE_BG} !important;
+}
+
+/* Lock-screen notification cards: BMS's style-popup=0 makes them white
+   translucent; keep the same dark navy cards as the notification popup. */
+.unlock-dialog-notifications-container .message,
+.unlock-dialog-notifications-container .unlock-dialog-notification-source,
+.bms-popup-background-light .unlock-dialog .message,
+.bms-popup-background-dark .unlock-dialog .message,
+.bms-popup-surface-light .unlock-dialog .message,
+.bms-popup-surface-dark .unlock-dialog .message,
+.bms-popup-background-light .unlock-dialog .message-list .message,
+.bms-popup-background-dark .unlock-dialog .message-list .message,
+.bms-popup-surface-light .unlock-dialog .message-list .message,
+.bms-popup-surface-dark .unlock-dialog .message-list .message {
+    background-color: rgba(18, 28, 46, 0.86) !important;
+    border: 1px solid rgba(135, 185, 251, 0.28) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    color: ${QS_TEXT_COLOR} !important;
+}
+.unlock-dialog-notifications-container .message .message-header,
+.unlock-dialog-notifications-container .unlock-dialog-notification-source .message-header {
+    color: ${QS_TEXT_COLOR} !important;
+}
+.unlock-dialog .caps-lock-warning-label,
+.unlock-dialog .login-dialog-message-warning {
+    color: ${QS_TEXT_COLOR} !important;
+    text-shadow: none !important;
 }
 /* <<< nebula-quick-settings-white <<< */
 CSS
