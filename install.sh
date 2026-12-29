@@ -32,6 +32,7 @@ backup_and_link "$REPO_DIR/blur/bin/fix-overview-blur.sh" "$BIN_DIR/fix-overview
 backup_and_link "$REPO_DIR/blur/bin/set-gdm-blur.sh" "$BIN_DIR/set-gdm-blur.sh"
 backup_and_link "$REPO_DIR/font-color/bin/apply-font-color.sh" "$BIN_DIR/apply-font-color.sh"
 backup_and_link "$REPO_DIR/font-color/bin/fix-battery-icons.sh" "$BIN_DIR/fix-battery-icons.sh"
+backup_and_link "$REPO_DIR/font-color/bin/fix-wifi-icons.sh" "$BIN_DIR/fix-wifi-icons.sh"
 
 echo
 echo "Applying in-session blur (overview, lock-screen, panel, apps, Quick Settings)..."
@@ -44,6 +45,10 @@ echo "Applying the lavender text colour (GTK, GNOME Shell, terminals)..."
 echo
 echo "Applying dynamic battery icons (charge level + charging state)..."
 "$BIN_DIR/fix-battery-icons.sh"
+
+echo
+echo "Applying blue Wi-Fi status icons..."
+"$BIN_DIR/fix-wifi-icons.sh"
 
 echo
 echo "Next steps:"

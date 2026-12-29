@@ -36,6 +36,7 @@ gnome-customization/
 │   ├── bin/
 │   │   ├── apply-font-color.sh    # GTK + Shell + kitty/Ptyxis (apply/--revert/--gdm)
 │   │   ├── fix-battery-icons.sh   # dynamic battery icons (charge level + charging bolt)
+│   │   ├── fix-wifi-icons.sh      # blue Wi-Fi status icons (panel + Quick Settings)
 │   │   └── patch_shell_theme.py   # remaps only `color:` rules in the shell theme
 │   └── ptyxis/
 │       └── nebula-purple.palette  # foreground-colour palette for Ptyxis
@@ -198,6 +199,10 @@ sudo ~/.local/bin/apply-font-color.sh --revert-gdm
 # battery icon (dynamic level + charging bolt; --revert restores originals)
 ~/.local/bin/fix-battery-icons.sh
 ~/.local/bin/fix-battery-icons.sh --revert
+
+# Wi-Fi icon colour (panel + Quick Settings; --revert restores originals)
+~/.local/bin/fix-wifi-icons.sh
+~/.local/bin/fix-wifi-icons.sh --revert
 ```
 
 What it touches:
@@ -226,6 +231,25 @@ UPower. `fix-battery-icons.sh` replaces the `Futuristic-Glass` battery SVGs
 with Adwaita-shaped compound paths that survive Shell's symbolic recolor,
 with the charge-level bar dimmed (`opacity 0.45`) and the frame / bolt / plug
 bright `#87b9fb`. Originals are kept as `*.bak-battery` for `--revert`.
+
+### Wi-Fi icon
+
+`Futuristic-Glass`'s `network-wireless-signal-*-symbolic.svg` files hardcode
+`.c{color:#fcfcfc}` and draw the signal arcs with `stroke="currentColor"`.
+Shell's symbolic loader forces `fill: <foreground> !important`, so the filled
+dot/diamond turned blue while the stroked arcs stayed white. `fix-wifi-icons.sh`
+sets the hardcoded colour to `#87b9fb` in all sizes (16/22/24/32/48/scalable)
+so the whole icon matches the text colour in the top panel and Quick Settings.
+Originals are kept as `*.bak-wifi` for `--revert`; switching the icon theme
+(e.g. Adwaita → Futuristic-Glass) refreshes any cached panel icon.
+
+### Quick Settings button borders
+
+`fix-overview-blur.sh` gives every Quick Settings tile and action button a
+blue border: dimmed `rgba(135, 185, 251, 0.28)` for disabled tiles,
+`0.65` for enabled (`:checked`) tiles and `0.45` for action buttons, brightening
+on hover/focus/active. Tiles/action icons are also forced to symbolic blue so
+the Wi-Fi and other status icons never stay white.
 
 Persistence:
 

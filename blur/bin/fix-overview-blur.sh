@@ -316,7 +316,18 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button {
     color: ${QS_INACTIVE_FG} !important;
     background-color: ${QS_INACTIVE_BG} !important;
-    border-color: rgba(135, 185, 251, 0.10);
+    border: 1px solid rgba(135, 185, 251, 0.28) !important;
+    box-shadow: none !important;
+}
+/* Wi-Fi and other Quick Settings status icons use the same blue as labels;
+   force symbolic styling so the icon theme's built-in white/grey colour does
+   not override the actor's foreground colour. */
+.bms-popup-background-light .quick-settings .quick-toggle-icon,
+.bms-popup-background-light .quick-settings .quick-toggle StIcon,
+.bms-popup-background-light .quick-settings .icon-button StIcon,
+.bms-popup-background-light .quick-settings-system-item StIcon {
+    color: ${QS_TEXT_COLOR} !important;
+    -st-icon-style: symbolic !important;
 }
 /* Action buttons (power off/lock/screenshot/settings, slider icons/menu
    arrows, battery pill) are always actionable, so use the same solid navy
@@ -330,7 +341,7 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-slider .message-close-button {
     color: ${QS_TEXT_COLOR} !important;
     background-color: ${QS_ACTIVE_BG} !important;
-    border-color: rgba(135, 185, 251, 0.35);
+    border: 1px solid rgba(135, 185, 251, 0.45) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:focus,
@@ -338,6 +349,11 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus {
     color: ${QS_TEXT_COLOR} !important;
     background-color: ${QS_INACTIVE_HOVER_BG} !important;
+    border-color: rgba(135, 185, 251, 0.6) !important;
+}
+.bms-popup-background-light .quick-settings .quick-toggle:focus,
+.bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:focus {
+    box-shadow: inset 0 0 0 2px rgba(135, 185, 251, 0.55) !important;
 }
 .bms-popup-background-light .quick-settings .icon-button:hover,
 .bms-popup-background-light .quick-settings .icon-button:focus,
@@ -351,11 +367,19 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-slider .icon-button:focus {
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-lighten(${QS_ACTIVE_BG}, 8%) !important;
-    border-color: rgba(135, 185, 251, 0.55);
+    border-color: rgba(135, 185, 251, 0.65) !important;
+}
+.bms-popup-background-light .quick-settings .icon-button:focus,
+.bms-popup-background-light .quick-settings-system-item .button:focus,
+.bms-popup-background-light .quick-settings-system-item .icon-button:focus,
+.bms-popup-background-light .quick-settings-system-item .power-item:focus,
+.bms-popup-background-light .quick-slider .icon-button:focus {
+    box-shadow: inset 0 0 0 2px rgba(135, 185, 251, 0.55) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:active,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:active {
     background-color: ${QS_INACTIVE_ACTIVE_BG} !important;
+    border-color: rgba(135, 185, 251, 0.5) !important;
 }
 .bms-popup-background-light .quick-settings .icon-button:active,
 .bms-popup-background-light .quick-settings-system-item .button:active,
@@ -364,26 +388,28 @@ qs_text_css() { # apply | remove
 .bms-popup-background-light .quick-slider .icon-button:active {
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-darken(${QS_ACTIVE_BG}, 4%) !important;
+    border-color: rgba(135, 185, 251, 0.55) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked {
     color: ${QS_TEXT_COLOR} !important;
     background-color: ${QS_ACTIVE_BG} !important;
-    border-color: rgba(135, 185, 251, 0.55);
+    border: 1px solid rgba(135, 185, 251, 0.65) !important;
+    box-shadow: none !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked:hover,
 .bms-popup-background-light .quick-settings .quick-toggle:hover:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-darken(${QS_ACTIVE_BG}, 4%) !important;
-    border-color: rgba(135, 185, 251, 0.65);
+    border-color: rgba(135, 185, 251, 0.75) !important;
 }
 .bms-popup-background-light .quick-settings .quick-toggle:checked:active,
 .bms-popup-background-light .quick-settings .quick-toggle:active:checked,
 .bms-popup-background-light .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:active {
     color: ${QS_TEXT_COLOR} !important;
     background-color: st-darken(${QS_ACTIVE_BG}, 9%) !important;
-    border-color: rgba(135, 185, 251, 0.7);
+    border-color: rgba(135, 185, 251, 0.8) !important;
 }
 
 /* Notification cards: style-popup=0 makes them white-translucent, which hides

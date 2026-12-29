@@ -21,13 +21,19 @@ else
     echo "warning: $BIN_DIR/fix-battery-icons.sh not found; skipping battery-icon revert" >&2
 fi
 
+if [ -x "$BIN_DIR/fix-wifi-icons.sh" ]; then
+    "$BIN_DIR/fix-wifi-icons.sh" --revert || true
+else
+    echo "warning: $BIN_DIR/fix-wifi-icons.sh not found; skipping Wi-Fi-icon revert" >&2
+fi
+
 if [ -x "$BIN_DIR/fix-overview-blur.sh" ]; then
     "$BIN_DIR/fix-overview-blur.sh" --revert || true
 else
     echo "warning: $BIN_DIR/fix-overview-blur.sh not found; skipping in-session revert" >&2
 fi
 
-for name in fix-overview-blur.sh set-gdm-blur.sh apply-font-color.sh fix-battery-icons.sh; do
+for name in fix-overview-blur.sh set-gdm-blur.sh apply-font-color.sh fix-battery-icons.sh fix-wifi-icons.sh; do
     dst="$BIN_DIR/$name"
     if [ -L "$dst" ]; then
         rm -f "$dst"
